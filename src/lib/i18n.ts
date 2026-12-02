@@ -1,0 +1,133 @@
+/**
+ * Two languages (fr, en) without an i18n library: one small dictionary and a
+ * store read through useSyncExternalStore. The choice is saved in localStorage.
+ */
+import { useSyncExternalStore } from 'react';
+import type { L10n } from './data';
+
+export type Lang = 'fr' | 'en';
+const KEY = 'h2046.lang';
+const subs = new Set<() => void>();
+
+function read(): Lang {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'fr' || saved === 'en') return saved;
+  } catch {
+    /* storage may be blocked */
+  }
+  return navigator.language?.toLowerCase().startsWith('fr') === false ? 'en' : 'fr';
+}
+
+let current: Lang = read();
+document.documentElement.lang = current;
+
+export function setLang(lang: Lang) {
+  if (lang === current) return;
+  current = lang;
+  document.documentElement.lang = lang;
+  try {
+    localStorage.setItem(KEY, lang);
+  } catch {
+    /* storage may be blocked */
+  }
+  subs.forEach((s) => s());
+}
+
+export const getLang = () => current;
+
+export function useLang(): Lang {
+  return useSyncExternalStore(
+    (fn) => {
+      subs.add(fn);
+      return () => {
+        subs.delete(fn);
+      };
+    },
+    getLang,
+    getLang,
+  );
+}
+
+/** Pick the right string from a content object. */
+export const pick = (v: L10n, lang: Lang) => v[lang] ?? v.fr;
+
+const dict = {
+  skip: { fr: 'Aller au contenu', en: 'Skip to content' },
+  navHome: { fr: 'Salles', en: 'Rooms' },
+  nav3d: { fr: 'Musée 3D', en: '3D Museum' },
+  navAura: { fr: 'AURA', en: 'AURA' },
+  navInventor: { fr: 'Inventeur', en: 'Inventor' },
+  lite: { fr: 'Mode léger', en: 'Lite mode' },
+  liteHint: { fr: 'Sans 3D, sans flou, sans animation', en: 'No 3D, no blur, no animation' },
+  language: { fr: 'English', en: 'Français' },
+  heroKicker: { fr: 'Musée numérique · 2046', en: 'Digital museum · 2046' },
+  heroTitle: { fr: "Les grandes idées qui ont changé l'humanité", en: 'The big ideas that changed humanity' },
+  heroText: {
+    fr: "Six salles, vingt-quatre inventions. Un musée immersif pensé pour tourner sur n'importe quel appareil : grandes idées, petite empreinte.",
+    en: 'Six rooms, twenty-four inventions. An immersive museum built to run on any device: big ideas, small footprint.',
+  },
+  heroCta3d: { fr: 'Entrer dans le musée 3D', en: 'Enter the 3D museum' },
+  heroCtaAura: { fr: 'Demander à AURA', en: 'Ask AURA' },
+  rooms: { fr: 'Les salles', en: 'The rooms' },
+  exhibits: { fr: 'œuvres', en: 'exhibits' },
+  loading: { fr: 'Chargement…', en: 'Loading…' },
+  loadError: { fr: 'Impossible de charger ce contenu.', en: 'Could not load this content.' },
+  retry: { fr: 'Réessayer', en: 'Retry' },
+  back: { fr: '← Toutes les salles', en: '← All rooms' },
+  readMore: { fr: 'Lire la suite', en: 'Read more' },
+  askAura: { fr: 'Demander à AURA', en: 'Ask AURA' },
+  notFoundTitle: { fr: 'Salle introuvable', en: 'Room not found' },
+  notFoundText: { fr: "Cette porte ne mène nulle part… pour l'instant.", en: 'This door leads nowhere… for now.' },
+  home: { fr: "Retour à l'accueil", en: 'Back home' },
+  footer: { fr: 'Nuit de l’Info 2026 · Big Ideas. Small Footprint. Maximum Performance.', en: 'Nuit de l’Info 2026 · Big Ideas. Small Footprint. Maximum Performance.' },
+  m3dTitle: { fr: 'Le musée en 3D', en: 'The museum in 3D' },
+  m3dText: {
+    fr: 'Survolez un pilier pour le découvrir, cliquez pour entrer dans la salle. La scène se met en pause quand l’onglet est caché.',
+    en: 'Hover a pillar to discover it, click to enter the room. The scene pauses when the tab is hidden.',
+  },
+  m3dFallback: {
+    fr: 'La 3D est désactivée (mode léger, animations réduites ou WebGL indisponible). Voici les salles :',
+    en: '3D is off (lite mode, reduced motion or no WebGL). Here are the rooms:',
+  },
+  m3dEnable: { fr: 'Activer la 3D quand même', en: 'Enable 3D anyway' },
+  auraTitle: { fr: 'AURA, votre guide', en: 'AURA, your guide' },
+  auraIntro: {
+    fr: 'Bonjour, je suis AURA. Posez-moi une question sur les inventions du musée : énergie, santé, océans, villes, espace ou esprit.',
+    en: 'Hello, I am AURA. Ask me about the museum’s inventions: energy, health, oceans, cities, space or mind.',
+  },
+  auraPlaceholder: { fr: 'Ex. : comment fonctionne le réacteur de poche ?', en: 'E.g. how does the pocket reactor work?' },
+  auraSend: { fr: 'Envoyer', en: 'Send' },
+  auraThinking: { fr: 'AURA réfléchit…', en: 'AURA is thinking…' },
+  auraModeLocal: { fr: 'Mode démo local (sans IA distante)', en: 'Local demo mode (no remote AI)' },
+  auraModeRemote: { fr: 'Connectée au modèle Claude via le serveur', en: 'Connected to Claude through the server' },
+  auraNoMatch: {
+    fr: "Je n'ai rien trouvé à ce sujet dans le musée. Essayez un thème : énergie, santé, océans, villes, espace, éducation…",
+    en: 'I found nothing about that in the museum. Try a theme: energy, health, oceans, cities, space, education…',
+  },
+  auraSources: { fr: 'Voir dans le musée :', en: 'See in the museum:' },
+  auraFallback: { fr: '(serveur indisponible, réponse locale)', en: '(server unavailable, local answer)' },
+  auraClear: { fr: 'Effacer', en: 'Clear' },
+  invTitle: { fr: "L'Inventeur", en: 'The Inventor' },
+  invText: {
+    fr: 'Combinez un domaine, un défi et une contrainte : imaginez l’invention qui pourrait entrer au musée en 2046.',
+    en: 'Combine a field, a challenge and a constraint: imagine the invention that could join the museum in 2046.',
+  },
+  invField: { fr: 'Domaine', en: 'Field' },
+  invChallenge: { fr: 'Défi', en: 'Challenge' },
+  invConstraint: { fr: 'Contrainte', en: 'Constraint' },
+  invGo: { fr: 'Inventer', en: 'Invent' },
+  invAgain: { fr: 'Autre idée', en: 'Another idea' },
+  invCopy: { fr: 'Copier', en: 'Copy' },
+  invCopied: { fr: 'Copié !', en: 'Copied!' },
+  invSaved: { fr: 'Mes inventions', en: 'My inventions' },
+  invSave: { fr: 'Garder', en: 'Keep' },
+  invImpact: { fr: 'Impact estimé', en: 'Estimated impact' },
+} satisfies Record<string, L10n>;
+
+export type Key = keyof typeof dict;
+
+export function useT() {
+  const lang = useLang();
+  return (k: Key) => dict[k][lang];
+}

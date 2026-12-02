@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-02T21:52:27.317Z",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "baseUrl": "http://localhost:4173",
+  "lite": false,
+  "limitMB": 300,
+  "peakRendererMB": 26.5,
+  "peakGpuMB": 126.3,
+  "peakJsHeapMB": 3.9,
+  "peakTabMB": 152.7,
+  "heapGrowthAfterStressMB": 2.1,
+  "rows": [
+    {
+      "step": "initial",
+      "route": "/",
+      "jsHeapMB": 1.5,
+      "domNodes": 178,
+      "listeners": 197,
+      "rendererMB": 17.3,
+      "gpuMB": 48.6
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/energie",
+      "jsHeapMB": 1.7,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 17.5,
+      "gpuMB": 67.8
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/sante",
+      "jsHeapMB": 1.7,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 17.9,
+      "gpuMB": 83.6
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/oceans",
+      "jsHeapMB": 1.7,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 18.3,
+      "gpuMB": 85.7
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/villes",
+      "jsHeapMB": 1.8,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 18.8,
+      "gpuMB": 85.8
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/espace",
+      "jsHeapMB": 1.8,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 19.6,
+      "gpuMB": 87.2
+    },
+    {
+      "step": "first visit",
+      "route": "/salles/esprit",
+      "jsHeapMB": 1.8,
+      "domNodes": 188,
+      "listeners": 186,
+      "rendererMB": 19.8,
+      "gpuMB": 94.1
+    },
+    {
+      "step": "first visit",
+      "route": "/musee-3d",
+      "jsHeapMB": 3.9,
+      "domNodes": 101,
+      "listeners": 168,
+      "rendererMB": 26.4,
+      "gpuMB": 126.3
+    },
+    {
+      "step": "first visit",
+      "route": "/aura",
+      "jsHeapMB": 3.2,
+      "domNodes": 90,
+      "listeners": 154,
+      "rendererMB": 22.1,
+      "gpuMB": 70
+    },
+    {
+      "step": "first visit",
+      "route": "/inventeur",
+      "jsHeapMB": 3.3,
+      "domNodes": 222,
+      "listeners": 156,
+      "rendererMB": 21.4,
+      "gpuMB": 82.9
+    },
+    {
+      "step": "stress loop 1",
+      "route": "/inventeur",
+      "jsHeapMB": 3.5,
+      "domNodes": 222,
+      "listeners": 156,
+      "rendererMB": 24.4,
+      "gpuMB": 100.1
+    },
+    {
+      "step": "stress loop 2",
+      "route": "/inventeur",
+      "jsHeapMB": 3.6,
+      "domNodes": 222,
+      "listeners": 156,
+      "rendererMB": 25.4,
+      "gpuMB": 126
+    },
+    {
+      "step": "stress loop 3",
+      "route": "/inventeur",
+      "jsHeapMB": 3.6,
+      "domNodes": 222,
+      "listeners": 156,
+      "rendererMB": 26.5,
+      "gpuMB": 108.3
+    },
+    {
+      "step": "back home",
+      "route": "/",
+      "jsHeapMB": 3.6,
+      "domNodes": 183,
+      "listeners": 197,
+      "rendererMB": 26,
+      "gpuMB": 105.7
+    }
+  ],
+  "underLimit": true
+}

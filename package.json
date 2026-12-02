@@ -1,0 +1,36 @@
+{
+  "name": "humanity-2046-lightning",
+  "private": true,
+  "version": "1.0.0",
+  "description": "HUMANITY 2046 — Lightning Experience. Big Ideas. Small Footprint. Maximum Performance.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "assets": "node scripts/generate-assets.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "api": "node server/server.mjs",
+    "measure": "node scripts/measure-memory.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.177.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.177.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "puppeteer-core": "^24.10.0",
+    "sharp": "^0.34.2",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "allowScripts": {
+    "sharp@0.34.5": true,
+    "esbuild@0.25.12": true
+  }
+}

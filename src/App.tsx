@@ -1,0 +1,99 @@
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { setLang, useLang, useT } from './lib/i18n';
+import { Link, match, usePath } from './lib/router';
+import { setLite, useLite } from './lib/settings';
+import Home from './pages/Home';
+import NotFound from './pages/NotFound';
+
+// Each heavy route is its own chunk, downloaded only when visited.
+const Room = lazy(() => import('./pages/Room'));
+const Museum3D = lazy(() => import('./pages/Museum3D'));
+const Aura = lazy(() => import('./pages/Aura'));
+const Inventor = lazy(() => import('./pages/Inventor'));
+
+const PERF = import.meta.env.DEV || import.meta.env.VITE_PERF_DASHBOARD === 'true';
+const PerfDashboard = PERF ? lazy(() => import('./performance/PerfDashboard')) : null;
+
+function route(path: string) {
+  if (path === '/' || path === '') return <Home />;
+  const room = match('/salles/:id', path);
+  if (room) return <Room key={room.id} id={room.id} />;
+  if (match('/musee-3d', path)) return <Museum3D />;
+  if (match('/aura', path)) return <Aura />;
+  if (match('/inventeur', path)) return <Inventor />;
+  return <NotFound />;
+}
+
+export default function App() {
+  const path = usePath();
+  const t = useT();
+  const lang = useLang();
+  const lite = useLite();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+
+  // After a client-side navigation, move focus to the new page heading for screen readers.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const h1 = main.current?.querySelector<HTMLElement>('h1');
+    (h1 ?? main.current)?.focus({ preventScroll: true });
+  }, [path]);
+
+  return (
+    <>
+      <a className="skip" href="#main">
+        {t('skip')}
+      </a>
+      <header className="top">
+        <Link href="/" className="brand" aria-label="HUMANITY 2046">
+          <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M36 6 14 36h14l-4 22 26-32H35z" fill="currentColor" />
+          </svg>
+          <span>
+            HUMANITY <b>2046</b>
+          </span>
+        </Link>
+        <nav aria-label="Navigation">
+          <Link href="/">{t('navHome')}</Link>
+          <Link href="/musee-3d">{t('nav3d')}</Link>
+          <Link href="/aura">{t('navAura')}</Link>
+          <Link href="/inventeur">{t('navInventor')}</Link>
+        </nav>
+        <div className="toggles">
+          <button className="btn small ghost" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} lang={lang === 'fr' ? 'en' : 'fr'}>
+            {t('language')}
+          </button>
+          <label className="switch" title={t('liteHint')}>
+            <input type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} />
+            <span>{t('lite')}</span>
+          </label>
+        </div>
+      </header>
+
+      <main id="main" ref={main} tabIndex={-1}>
+        <Suspense
+          fallback={
+            <p className="status" role="status">
+              {t('loading')}
+            </p>
+          }
+        >
+          {route(path)}
+        </Suspense>
+      </main>
+
+      <footer className="foot">
+        <p>{t('footer')}</p>
+      </footer>
+
+      {PerfDashboard && (
+        <Suspense fallback={null}>
+          <PerfDashboard />
+        </Suspense>
+      )}
+    </>
+  );
+}

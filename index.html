@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="HUMANITY 2046 — Lightning Experience. Un musée numérique immersif ultra-léger. Big Ideas. Small Footprint. Maximum Performance." />
+    <title>HUMANITY 2046 — Lightning Experience</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Decide the lite (low-end) mode before first paint to avoid a heavy first frame.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search);
+          var saved = localStorage.getItem('h2046.lite');
+          var n = navigator, c = n.connection || {};
+          var auto = (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || c.saveData === true;
+          var lite = q.has('lite') ? q.get('lite') !== '0' : saved !== null ? saved === '1' : !!auto;
+          if (lite) document.documentElement.classList.add('lite');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>HUMANITY 2046 nécessite JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
