@@ -385,6 +385,13 @@ main:focus {
   overflow: hidden;
 }
 
+/* The exhibit a visitor arrived at from an AURA link. */
+.exhibit.spotlight {
+  outline: 2px solid var(--tint);
+  outline-offset: 12px;
+  border-radius: 4px;
+}
+
 .year {
   font-variant-numeric: tabular-nums;
   color: var(--tint);

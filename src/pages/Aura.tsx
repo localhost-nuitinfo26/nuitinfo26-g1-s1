@@ -8,7 +8,7 @@
  * The conversation is capped (MAX_MESSAGES) so a long chat cannot grow memory.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { loadJson, type KbEntry } from '../lib/data';
+import { loadJson, useJson, type KbEntry, type RoomIndex } from '../lib/data';
 import { getLang, pick, useT, type Lang } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { search } from '../lib/search';
@@ -42,6 +42,9 @@ function localAnswer(kb: KbEntry[], q: string, lang: Lang, noMatch: string): Omi
 
 export default function Aura() {
   const t = useT();
+  // Room colours for the source links (1.3 KB index, usually already in the cache).
+  const { data: rooms } = useJson<RoomIndex[]>('/data/rooms.json');
+  const hues = new Map(rooms?.map((r) => [r.id, r.hue]) ?? []);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -128,7 +131,12 @@ export default function Aura() {
               <p className="sources">
                 {t('auraSources')}{' '}
                 {m.sources.map((s) => (
-                  <Link key={s.id} className="chip" href={`/salles/${s.room}`}>
+                  <Link
+                    key={s.id}
+                    className="chip"
+                    href={`/salles/${s.room}#${s.id}`}
+                    style={hues.has(s.room) ? { ['--h' as string]: hues.get(s.room) } : undefined}
+                  >
                     {s.title}
                   </Link>
                 ))}

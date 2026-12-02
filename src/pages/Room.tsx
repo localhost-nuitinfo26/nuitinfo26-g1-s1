@@ -18,6 +18,22 @@ export default function Room({ id }: { id: string }) {
     if (data) document.title = `${pick(data.title, lang)} — HUMANITY 2046`;
   }, [data, lang]);
 
+  // /salles/<room>#<exhibit> (links from AURA): scroll to that exhibit, open its text and highlight it.
+  useEffect(() => {
+    if (!data || !location.hash) return;
+    let target: string;
+    try {
+      target = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const el = document.getElementById(target);
+    if (!el?.classList.contains('exhibit')) return;
+    el.querySelector('details')?.setAttribute('open', '');
+    el.classList.add('spotlight');
+    el.scrollIntoView({ block: 'start' });
+  }, [data]);
+
   // A missing room file comes back as 404 (or as the SPA's index.html, which fails JSON parsing).
   if (!valid || (error && /404|JSON|Unexpected/i.test(error))) return <NotFound />;
 
