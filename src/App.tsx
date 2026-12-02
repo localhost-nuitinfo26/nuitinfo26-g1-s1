@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { setLang, useLang, useT } from './lib/i18n';
 import { Link, match, usePath } from './lib/router';
-import { setLite, useLite } from './lib/settings';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 
@@ -28,7 +27,6 @@ export default function App() {
   const path = usePath();
   const t = useT();
   const lang = useLang();
-  const lite = useLite();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -66,10 +64,6 @@ export default function App() {
           <button className="btn small ghost" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} lang={lang === 'fr' ? 'en' : 'fr'}>
             {t('language')}
           </button>
-          <label className="switch" title={t('liteHint')}>
-            <input type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} />
-            <span>{t('lite')}</span>
-          </label>
         </div>
       </header>
 

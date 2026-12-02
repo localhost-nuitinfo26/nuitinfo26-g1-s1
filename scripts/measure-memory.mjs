@@ -8,7 +8,7 @@
  * Usage:
  *   npm run build && npm run preview      (in another terminal)
  *   npm run measure                       (BASE_URL=http://localhost:4173 by default)
- * Options (env): BASE_URL, BROWSER_PATH, LOOPS (stress navigation loops, default 3), LITE=1
+ * Options (env): BASE_URL, BROWSER_PATH, LOOPS (stress navigation loops, default 3)
  * Output: a table on stdout, perf-results/summary.json and perf-results/raw-<timestamp>.json
  */
 import { execFile } from 'node:child_process';
@@ -118,8 +118,7 @@ async function go(route) {
 }
 
 const rows = [];
-const query = process.env.LITE === '1' ? '?lite=1' : '?lite=0';
-await page.goto(`${BASE}/${query}`, { waitUntil: 'networkidle0' });
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
 rows.push(await sample('initial', '/'));
 for (const r of ROUTES.slice(1)) {
   await go(r);
@@ -140,7 +139,6 @@ const summary = {
   date: new Date().toISOString(),
   browser: executablePath,
   baseUrl: BASE,
-  lite: process.env.LITE === '1',
   limitMB: LIMIT_MB,
   peakRendererMB: peak('rendererMB'),
   peakGpuMB: peak('gpuMB'),

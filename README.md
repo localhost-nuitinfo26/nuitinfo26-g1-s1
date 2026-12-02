@@ -10,11 +10,11 @@ HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 24 imagina
 |---|---|
 | `/` | Home and the 6 rooms |
 | `/salles/:id` | One room: its exhibits, AVIF/WebP artwork, "read more" text, "Ask AURA" button |
-| `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room. A 2D fallback is shown in lite mode |
+| `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room. A plain list of rooms is shown when WebGL is unavailable or reduced motion is on |
 | `/aura` | AURA, the guide: local demo mode (keyword search), or Claude through the server |
 | `/inventeur` | The Inventor: field + challenge + constraint → an invention for 2046 (local, deterministic, saved in the browser) |
 
-Also included: FR/EN switch, lite mode (automatic on low-end devices), keyboard and screen-reader accessibility (skip link, focus moved on navigation, `aria-live`), and an internal performance dashboard (**Alt+Shift+P**).
+Also included: FR/EN switch, keyboard and screen-reader accessibility (skip link, focus moved on navigation, `aria-live`), and an internal performance dashboard (**Alt+Shift+P**).
 
 ## Getting started
 
@@ -53,12 +53,12 @@ In development, `npm run dev` sends `/api` to `npm run api`.
 ## Structure
 
 ```
-index.html                  lite mode chosen before first paint
+index.html                  HTML shell
 src/
   main.tsx, App.tsx         entry point, layout, lazy routes
   pages/                    Home, Room, Museum3D, Aura, Inventor, NotFound
   components/               Picture (AVIF/WebP), Status
-  lib/                      router (History API), data (LRU + abort), i18n, settings (lite), search
+  lib/                      router (History API), data (LRU + abort), i18n, settings (WebGL check), search
   performance/              resource tracker, memory monitor, metrics, budgets, dashboard
   styles.css
 server/server.mjs           AURA API (Anthropic SDK) + static server

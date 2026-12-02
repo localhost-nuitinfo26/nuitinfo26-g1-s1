@@ -1,44 +1,12 @@
 /**
- * Lite mode = the low-end experience: no 3D, no blur or backdrop-filter, no
- * continuous animation. It is chosen automatically before first paint (see
- * index.html) from navigator.deviceMemory, hardwareConcurrency and Save-Data,
- * and the visitor can switch it at any time.
+ * Device capabilities. The 3D hall falls back to a plain list of rooms when the
+ * visitor asked the system to reduce motion, or when WebGL is unavailable.
  */
-import { useSyncExternalStore } from 'react';
-
-const subs = new Set<() => void>();
-const KEY = 'h2046.lite';
-
-export const isLite = () => document.documentElement.classList.contains('lite');
-
-export function setLite(on: boolean) {
-  document.documentElement.classList.toggle('lite', on);
-  try {
-    localStorage.setItem(KEY, on ? '1' : '0');
-  } catch {
-    /* storage may be blocked */
-  }
-  subs.forEach((s) => s());
-}
-
-export function useLite(): boolean {
-  return useSyncExternalStore(
-    (fn) => {
-      subs.add(fn);
-      return () => {
-        subs.delete(fn);
-      };
-    },
-    isLite,
-    isLite,
-  );
-}
-
 export const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Can this device afford a WebGL scene? */
 export function canUseWebGL(): boolean {
-  if (isLite() || prefersReducedMotion()) return false;
+  if (prefersReducedMotion()) return false;
   try {
     const c = document.createElement('canvas');
     const gl = c.getContext('webgl2') || c.getContext('webgl');

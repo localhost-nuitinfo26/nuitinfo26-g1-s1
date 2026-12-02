@@ -151,20 +151,6 @@ h1:focus {
   gap: 0.75rem;
 }
 
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.switch input {
-  accent-color: var(--yellow);
-  width: 1rem;
-  height: 1rem;
-}
 
 main {
   max-width: 1120px;
@@ -625,27 +611,7 @@ select {
   background: var(--pink);
 }
 
-/* ---------- lite mode & reduced motion: no blur, no transitions, no shadows ---------- */
-.lite .top {
-  backdrop-filter: none;
-  background: var(--bg);
-}
-
-.lite body {
-  background: var(--bg);
-}
-
-.lite *,
-.lite *::before,
-.lite *::after {
-  transition: none !important;
-  animation: none !important;
-}
-
-.lite .card:hover {
-  transform: none;
-}
-
+/* ---------- reduced motion: no transitions, no animation ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

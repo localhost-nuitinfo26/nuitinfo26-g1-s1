@@ -5,7 +5,7 @@ Every number below was **measured**. None is estimated. To reproduce them, see [
 
 ## Measured results
 
-Measured on 2026-12-02 with Microsoft Edge (Chromium), headless, on Windows 11, using the production build (`npm run build && npm run preview`, then `npm run measure`, 3D enabled with `?lite=0`, 3 stress loops):
+Measured on 2026-12-02 with Microsoft Edge (Chromium), headless, on Windows 11, using the production build (`npm run build && npm run preview`, then `npm run measure`, 3 stress loops):
 
 | Step | Route | JS heap | DOM nodes | Renderer process | GPU process |
 |---|---|---:|---:|---:|---:|
@@ -51,8 +51,7 @@ Defined in [src/performance/performanceConfig.ts](src/performance/performanceCon
 - The render loop stops when the tab is hidden. The pixel ratio is capped at 1.5, a single geometry is shared by the 6 pillars, and the renderer asks for a `low-power` GPU.
 
 **Adapt to the device**
-- **Lite mode** turns off 3D, blur and animations. It is chosen before the first paint (see [index.html](index.html)) when `deviceMemory ≤ 2`, `hardwareConcurrency ≤ 2` or Save-Data is on. The visitor can switch it on or off in the header, or with `?lite=1` / `?lite=0`.
-- `prefers-reduced-motion` turns off the 3D and all transitions.
+- `prefers-reduced-motion` turns off the 3D (a plain list of rooms is shown instead) and all transitions. So does a browser without WebGL.
 
 ## Measuring
 
@@ -61,7 +60,7 @@ Defined in [src/performance/performanceConfig.ts](src/performance/performanceCon
    npm run build
    npm run preview            # terminal 1, http://localhost:4173
    npm run measure            # terminal 2
-   # options: BROWSER_PATH=..., BASE_URL=..., LOOPS=5, LITE=1
+   # options: BROWSER_PATH=..., BASE_URL=..., LOOPS=5
    ```
    [scripts/measure-memory.mjs](scripts/measure-memory.mjs) drives Chrome or Edge, navigates through every route like a visitor, forces a GC before each sample, and reads process memory from the operating system.
 
