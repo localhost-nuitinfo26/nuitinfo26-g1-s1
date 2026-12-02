@@ -526,6 +526,23 @@ select {
   gap: 0.35rem;
   color: var(--muted);
   font-size: 0.9rem;
+  min-width: 0; /* let the column shrink below the longest option's width */
+}
+
+.inv-form select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.inv-form .btn {
+  justify-content: center;
+  min-height: 2.85rem;
+}
+
+.saved li .btn {
+  margin-left: 0.5rem;
+  vertical-align: middle;
 }
 
 .idea {
