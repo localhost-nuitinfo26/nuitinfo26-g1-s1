@@ -18,7 +18,7 @@ Also included: FR/EN switch, keyboard and screen-reader accessibility (skip link
 
 ## Getting started
 
-Requires Node.js 20.12 or later.
+Requires Node.js 22 or later.
 
 ```bash
 npm install
@@ -68,5 +68,6 @@ public/                     generated data and images, _headers / _redirects (Ne
 
 ## Deployment
 
+- **Vercel** (recommended): import the GitHub repo; `vercel.json` sets the build, the SPA fallback and the COOP/COEP headers, and `api/aura.js` serves AURA. Add `ANTHROPIC_API_KEY` and `VITE_AURA_REMOTE=true` in Project Settings → Environment Variables to turn on Claude.
 - **Static** (Netlify, Cloudflare Pages): publish `dist/`. `public/_headers` and `public/_redirects` set the COOP/COEP headers and the SPA fallback. AURA then runs in local mode.
 - **Node** (with AI): `npm run build && npm run api`, behind a reverse proxy. Set `HOST=0.0.0.0` and `PORT` if needed.
