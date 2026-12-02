@@ -24,7 +24,7 @@ export default function Home() {
         <p className="lead">{t('heroTitle')}</p>
         <p className="muted">{t('heroText')}</p>
         <div className="actions">
-          <Link className="btn primary" href="/musee-3d">
+          <Link className="btn primary" href="/musee">
             {t('heroCta3d')}
           </Link>
           <Link className="btn" href="/aura">

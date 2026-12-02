@@ -55,7 +55,7 @@ export const pick = (v: L10n, lang: Lang) => v[lang] ?? v.fr;
 const dict = {
   skip: { fr: 'Aller au contenu', en: 'Skip to content' },
   navHome: { fr: 'Salles', en: 'Rooms' },
-  nav3d: { fr: 'Musée 3D', en: '3D Museum' },
+  nav3d: { fr: 'Musée', en: 'Museum' },
   navAura: { fr: 'AURA', en: 'AURA' },
   navInventor: { fr: 'Inventeur', en: 'Inventor' },
   lite: { fr: 'Mode léger', en: 'Lite mode' },
@@ -67,7 +67,7 @@ const dict = {
     fr: "Six salles, vingt-quatre inventions. Un musée immersif pensé pour tourner sur n'importe quel appareil : grandes idées, petite empreinte.",
     en: 'Six rooms, twenty-four inventions. An immersive museum built to run on any device: big ideas, small footprint.',
   },
-  heroCta3d: { fr: 'Entrer dans le musée 3D', en: 'Enter the 3D museum' },
+  heroCta3d: { fr: 'Entrer dans le musée', en: 'Enter the museum' },
   heroCtaAura: { fr: 'Demander à AURA', en: 'Ask AURA' },
   rooms: { fr: 'Les salles', en: 'The rooms' },
   exhibits: { fr: 'œuvres', en: 'exhibits' },
@@ -81,7 +81,7 @@ const dict = {
   notFoundText: { fr: "Cette porte ne mène nulle part… pour l'instant.", en: 'This door leads nowhere… for now.' },
   home: { fr: "Retour à l'accueil", en: 'Back home' },
   footer: { fr: 'Nuit de l’Info 2026 · Big Ideas. Small Footprint. Maximum Performance.', en: 'Nuit de l’Info 2026 · Big Ideas. Small Footprint. Maximum Performance.' },
-  m3dTitle: { fr: 'Le musée en 3D', en: 'The museum in 3D' },
+  m3dTitle: { fr: 'Le musée', en: 'The museum' },
   m3dText: {
     fr: 'Survolez un pilier pour le découvrir, cliquez pour entrer dans la salle. La scène se met en pause quand l’onglet est caché.',
     en: 'Hover a pillar to discover it, click to enter the room. The scene pauses when the tab is hidden.',

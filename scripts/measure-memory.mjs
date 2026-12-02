@@ -45,7 +45,7 @@ if (!executablePath) {
 }
 
 const rooms = JSON.parse(await readFile(join(root, 'public', 'data', 'rooms.json'), 'utf8')).map((r) => `/salles/${r.id}`);
-const ROUTES = ['/', ...rooms, '/musee-3d', '/aura', '/inventeur'];
+const ROUTES = ['/', ...rooms, '/musee', '/aura', '/inventeur'];
 
 /** Memory of one OS process in bytes, or null if it cannot be read. */
 async function processBytes(pid) {

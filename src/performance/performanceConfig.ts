@@ -28,7 +28,7 @@ export type BudgetKey = keyof typeof BUDGETS_MB;
 /** Which budget applies to which route (the 3D hall and the AI features are "interactive"). */
 export function budgetForRoute(path: string): BudgetKey {
   if (path === '/') return 'initial';
-  if (path.startsWith('/musee-3d') || path.startsWith('/aura') || path.startsWith('/inventeur')) return 'interactive';
+  if (path.startsWith('/musee') || path.startsWith('/aura') || path.startsWith('/inventeur')) return 'interactive';
   return 'navigation';
 }
 

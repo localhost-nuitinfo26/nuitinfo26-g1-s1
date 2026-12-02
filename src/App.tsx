@@ -18,7 +18,7 @@ function route(path: string) {
   if (path === '/' || path === '') return <Home />;
   const room = match('/salles/:id', path);
   if (room) return <Room key={room.id} id={room.id} />;
-  if (match('/musee-3d', path)) return <Museum3D />;
+  if (match('/musee', path) || match('/musee-3d', path)) return <Museum3D />; // old address kept
   if (match('/aura', path)) return <Aura />;
   if (match('/inventeur', path)) return <Inventor />;
   return <NotFound />;
@@ -58,7 +58,7 @@ export default function App() {
         </Link>
         <nav aria-label="Navigation">
           <Link href="/">{t('navHome')}</Link>
-          <Link href="/musee-3d">{t('nav3d')}</Link>
+          <Link href="/musee">{t('nav3d')}</Link>
           <Link href="/aura">{t('navAura')}</Link>
           <Link href="/inventeur">{t('navInventor')}</Link>
         </nav>

@@ -11,7 +11,7 @@ Measured on 2026-12-02 with Microsoft Edge (Chromium), headless, on Windows 11, 
 |---|---|---:|---:|---:|---:|
 | initial | `/` | 1.5 MB | 178 | 17.3 MB | 48.6 MB |
 | first visit | `/salles/energie` | 1.7 MB | 188 | 17.5 MB | 67.8 MB |
-| first visit | `/musee-3d` | 3.9 MB | 101 | 26.4 MB | 126.3 MB |
+| first visit | `/musee-3d` (now `/musee`) | 3.9 MB | 101 | 26.4 MB | 126.3 MB |
 | first visit | `/aura` | 3.2 MB | 90 | 22.1 MB | 70.0 MB |
 | first visit | `/inventeur` | 3.3 MB | 222 | 21.4 MB | 82.9 MB |
 | after stress loop 3 | all 10 routes × 3 | 3.6 MB | 222 | 26.5 MB | 108.3 MB |
@@ -30,13 +30,13 @@ Defined in [src/performance/performanceConfig.ts](src/performance/performanceCon
 |---|---:|---|
 | initial | 100 MB | `/` |
 | navigation | 150 MB | rooms, 404 |
-| interactive | 220 MB | `/musee-3d`, `/aura`, `/inventeur` |
+| interactive | 220 MB | `/musee`, `/aura`, `/inventeur` |
 | **official limit** | **300 MB** | everything (red at 270 MB) |
 
 ## What keeps memory low
 
 **Download less**
-- Each route is its own chunk. three.js (476 KB, 120 KB gzip) is only downloaded on `/musee-3d` and is never preloaded on the home page. The first load is React (69 KB gzip), the app (6 KB gzip) and the CSS (2.5 KB gzip).
+- Each route is its own chunk. three.js (476 KB, 120 KB gzip) is only downloaded on `/musee` and is never preloaded on the home page. The first load is React (69 KB gzip), the app (6 KB gzip) and the CSS (2.5 KB gzip).
 - Content is split at build time: a 1.3 KB index plus one ~2.5 KB file per room, loaded on demand. AURA's knowledge base (13 KB) is only fetched when the visitor asks a question.
 - Images are procedural, generated at build time as AVIF with a WebP fallback at 320w and 640w (800 KB for all 96 files). They are lazy-loaded, use `decoding="async"` and have fixed dimensions, so the layout never shifts.
 - There are no web fonts, no CDN and no UI or router library. The router is about 60 lines.

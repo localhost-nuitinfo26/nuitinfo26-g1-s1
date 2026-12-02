@@ -10,7 +10,7 @@ HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 24 imagina
 |---|---|
 | `/` | Home and the 6 rooms |
 | `/salles/:id` | One room: its exhibits, AVIF/WebP artwork, "read more" text, "Ask AURA" button |
-| `/musee-3d` | 3D hall (three.js): pillars you can hover, drag and click to enter a room. A 2D fallback is shown in lite mode |
+| `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room. A 2D fallback is shown in lite mode |
 | `/aura` | AURA, the guide: local demo mode (keyword search), or Claude through the server |
 | `/inventeur` | The Inventor: field + challenge + constraint → an invention for 2046 (local, deterministic, saved in the browser) |
 

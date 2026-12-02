@@ -1,6 +1,6 @@
 /**
  * The 3D hall. This module (and three.js with it) is only downloaded when the
- * visitor opens /musee-3d. Everything it creates is released on unmount: the
+ * visitor opens /musee. Everything it creates is released on unmount: the
  * render loop, listeners, observers, geometries, materials and the WebGL context
  * itself, so leaving the page gives the GPU memory back.
  */
