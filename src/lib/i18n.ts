@@ -97,8 +97,6 @@ const dict = {
   auraPlaceholder: { fr: 'Ex. : comment fonctionne le réacteur de poche ?', en: 'E.g. how does the pocket reactor work?' },
   auraSend: { fr: 'Envoyer', en: 'Send' },
   auraThinking: { fr: 'AURA réfléchit…', en: 'AURA is thinking…' },
-  auraModeLocal: { fr: 'Mode démo local (sans IA distante)', en: 'Local demo mode (no remote AI)' },
-  auraModeRemote: { fr: 'Connectée au modèle Claude via le serveur', en: 'Connected to Claude through the server' },
   auraNoMatch: {
     fr: "Je n'ai rien trouvé à ce sujet dans le musée. Essayez un thème : énergie, santé, océans, villes, espace, éducation…",
     en: 'I found nothing about that in the museum. Try a theme: energy, health, oceans, cities, space, education…',

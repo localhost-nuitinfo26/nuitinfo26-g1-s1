@@ -120,7 +120,6 @@ export default function Aura() {
   return (
     <section className="aura">
       <h1 tabIndex={-1}>{t('auraTitle')}</h1>
-      <p className="pill">{REMOTE ? t('auraModeRemote') : t('auraModeLocal')}</p>
       <ol className="chat" ref={list} aria-live="polite">
         <li className="msg aura">{t('auraIntro')}</li>
         {msgs.map((m) => (
