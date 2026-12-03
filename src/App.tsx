@@ -90,6 +90,9 @@ export default function App() {
 
       <footer className="foot">
         <p>{t('footer')}</p>
+        <p className="powered">
+          Powered by <strong>localhost</strong>
+        </p>
       </footer>
 
       {PerfDashboard && (
