@@ -194,6 +194,10 @@ export const rooms = [
         title: { fr: "Le Soleil d’Orbite", en: "Orbital Sunlight" },
         summary: { fr: "Une centrale solaire en orbite envoie son énergie vers la Terre.", en: "A solar plant in orbit beams its energy down to Earth." },
         body: { fr: "Au-dessus des nuages, les panneaux captent le soleil jour et nuit. Un faisceau sûr et peu dense alimente en priorité les régions frappées par une catastrophe.", en: "Above the clouds, panels catch the sun day and night. A safe, low-density beam powers disaster-hit regions first." } },
+      { id: 'telescope-partage', year: 2036, motif: 'nodes',
+        title: { fr: "Le Télescope Partagé", en: "The Shared Telescope" },
+        summary: { fr: "Un million de petits télescopes amateurs forment un œil géant.", en: "A million small amateur telescopes form one giant eye." },
+        body: { fr: "Reliés par Internet, les télescopes de jardin observent le ciel ensemble. Les élèves découvrent des astéroïdes et des exoplanètes avec les astronomes professionnels.", en: "Linked online, backyard telescopes watch the sky together. Pupils discover asteroids and exoplanets alongside professional astronomers." } },
     ],
   },
   {
