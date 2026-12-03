@@ -9,6 +9,8 @@ const Room = lazy(() => import('./pages/Room'));
 const Museum3D = lazy(() => import('./pages/Museum3D'));
 const Aura = lazy(() => import('./pages/Aura'));
 const Inventor = lazy(() => import('./pages/Inventor'));
+const Tour = lazy(() => import('./pages/Tour'));
+const Quiz = lazy(() => import('./pages/Quiz'));
 
 const PERF = import.meta.env.DEV || import.meta.env.VITE_PERF_DASHBOARD === 'true';
 const PerfDashboard = PERF ? lazy(() => import('./performance/PerfDashboard')) : null;
@@ -20,6 +22,8 @@ function route(path: string) {
   if (match('/musee', path) || match('/musee-3d', path)) return <Museum3D />; // old address kept
   if (match('/aura', path)) return <Aura />;
   if (match('/inventeur', path)) return <Inventor />;
+  if (match('/visite', path)) return <Tour />;
+  if (match('/quiz', path)) return <Quiz />;
   return <NotFound />;
 }
 
@@ -56,9 +60,11 @@ export default function App() {
         </Link>
         <nav aria-label="Navigation">
           <Link href="/">{t('navHome')}</Link>
+          <Link href="/visite">{t('navTour')}</Link>
           <Link href="/musee">{t('nav3d')}</Link>
           <Link href="/aura">{t('navAura')}</Link>
           <Link href="/inventeur">{t('navInventor')}</Link>
+          <Link href="/quiz">{t('navQuiz')}</Link>
         </nav>
         <div className="toggles">
           <button className="btn small ghost" onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} lang={lang === 'fr' ? 'en' : 'fr'}>

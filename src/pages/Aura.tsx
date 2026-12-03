@@ -1,56 +1,70 @@
 /**
  * AURA, the museum guide.
- * - Local demo mode (default): answers from kb.json with keyword retrieval. No
- *   network call besides the 13 KB knowledge file, no AI cost.
- * - Remote mode (VITE_AURA_REMOTE=true): asks server/server.mjs, which calls
- *   Claude with the matching exhibits as context. If the server fails, AURA
- *   falls back to the local answer and says so.
+ * - Local mode (default, free): src/lib/brain.ts understands greetings, years,
+ *   rooms, "surprise me" and follow-ups about the last exhibit.
+ * - Remote mode (VITE_AURA_REMOTE=true + ANTHROPIC_API_KEY on the server): asks
+ *   Claude through /api/aura, and falls back to the local brain if that fails.
+ * Voice: answers can be read aloud, questions can be asked with the microphone
+ * (Web Speech API, hidden when the browser lacks it).
  * The conversation is capped (MAX_MESSAGES) so a long chat cannot grow memory.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { loadJson, useJson, type KbEntry, type RoomIndex } from '../lib/data';
-import { getLang, pick, useT, type Lang } from '../lib/i18n';
+import { loadJson, useJson, type KbEntry, type L10n, type RoomIndex } from '../lib/data';
+import { think, type Source } from '../lib/brain';
+import { getLang, pick, useLang, useT } from '../lib/i18n';
 import { Link } from '../lib/router';
-import { search } from '../lib/search';
-import { trackedFetch, trackedTimeout } from '../performance/resourceTracker';
+import { canListen, canSpeak, listen, speak, stopSpeaking } from '../lib/speech';
+import { prefersReducedMotion } from '../lib/settings';
+import { trackedFetch, trackedInterval, trackedTimeout } from '../performance/resourceTracker';
 
 const REMOTE = import.meta.env.VITE_AURA_REMOTE === 'true';
 const MAX_MESSAGES = 20;
 const MAX_QUESTION = 500;
 const REMOTE_TIMEOUT_MS = 25000;
 
-type Source = { room: string; id: string; title: string };
 type Msg = { id: number; role: 'user' | 'aura'; text: string; sources?: Source[]; note?: string };
+
+const SUGGESTIONS: L10n[] = [
+  { fr: 'Surprends-moi', en: 'Surprise me' },
+  { fr: 'Comment fonctionne le réacteur de poche ?', en: 'How does the pocket reactor work?' },
+  { fr: 'Que s’est-il passé en 2040 ?', en: 'What happened in 2040?' },
+  { fr: 'Parle-moi des océans', en: 'Tell me about the oceans' },
+  { fr: 'Que sais-tu faire ?', en: 'What can you do?' },
+];
 
 let nextId = 1;
 
-function localAnswer(kb: KbEntry[], q: string, lang: Lang, noMatch: string): Omit<Msg, 'id' | 'role'> {
-  const hits = search(kb, q, lang, 3);
-  if (hits.length === 0) return { text: noMatch };
-  const [best, ...rest] = hits;
-  const e = best.entry;
-  const intro =
-    lang === 'fr'
-      ? `${pick(e.title, lang)} (${e.year}, salle « ${pick(e.roomTitle, lang)} ») : `
-      : `${pick(e.title, lang)} (${e.year}, “${pick(e.roomTitle, lang)}” room): `;
-  const related = rest.filter((h) => h.score >= best.score / 2);
-  return {
-    text: intro + e.text[lang],
-    sources: [best, ...related].map((h) => ({ room: h.entry.room, id: h.entry.id, title: pick(h.entry.title, lang) })),
-  };
+/** Reveals text progressively, like someone typing. Instant with reduced motion. */
+function Typed({ text, onDone }: { text: string; onDone?: () => void }) {
+  const [n, setN] = useState(() => (prefersReducedMotion() ? text.length : 0));
+  useEffect(() => {
+    if (n >= text.length) {
+      onDone?.();
+      return;
+    }
+    return trackedInterval(() => setN((v) => Math.min(v + 4, text.length)), 16, 'aura.typing');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n >= text.length, text]);
+  return <p>{text.slice(0, n)}</p>;
 }
 
 export default function Aura() {
   const t = useT();
-  // Room colours for the source links (1.3 KB index, usually already in the cache).
+  const lang = useLang();
   const { data: rooms } = useJson<RoomIndex[]>('/data/rooms.json');
   const hues = new Map(rooms?.map((r) => [r.id, r.hue]) ?? []);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hearing, setHearing] = useState(false);
+  const [speakingId, setSpeakingId] = useState<number | null>(null);
   const kb = useRef<KbEntry[] | null>(null);
+  const topic = useRef<string | undefined>(undefined);
   const cancel = useRef<(() => void) | null>(null);
+  const stopMic = useRef<(() => void) | null>(null);
   const list = useRef<HTMLOListElement>(null);
+  const voiceOut = canSpeak();
+  const voiceIn = canListen();
 
   useEffect(() => {
     document.title = `AURA — HUMANITY 2046`;
@@ -61,13 +75,15 @@ export default function Aura() {
     return () => {
       clear?.();
       cancel.current?.(); // abort any request in flight when leaving the page
+      stopMic.current?.();
+      stopSpeaking();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    list.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
-  }, [msgs]);
+    list.current?.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [msgs, busy]);
 
   const push = (m: Omit<Msg, 'id'>) => setMsgs((prev) => [...prev, { ...m, id: nextId++ }].slice(-MAX_MESSAGES));
 
@@ -78,10 +94,18 @@ export default function Aura() {
     push({ role: 'user', text: q });
     setInput('');
     setBusy(true);
+    stopSpeaking();
+    setSpeakingId(null);
     const ctrl = new AbortController();
     cancel.current = () => ctrl.abort();
     try {
       kb.current ??= await loadJson<KbEntry[]>('/data/kb.json', ctrl.signal);
+      const roomIndex = await loadJson<RoomIndex[]>('/data/rooms.json', ctrl.signal);
+      const local = () => {
+        const r = think(kb.current!, roomIndex, q, l, topic.current);
+        if (r.topic) topic.current = r.topic;
+        return r;
+      };
       if (REMOTE) {
         try {
           const { promise, abort } = trackedFetch(
@@ -94,16 +118,19 @@ export default function Aura() {
           const r = await promise.finally(clearTimer);
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const json = (await r.json()) as { answer: string; sources?: Source[] };
+          if (json.sources?.[0]) topic.current = json.sources[0].id;
           push({ role: 'aura', text: json.answer, sources: json.sources });
           return;
         } catch (e) {
           if (ctrl.signal.aborted) return;
           console.warn('[AURA] remote failed, answering locally:', e);
-          push({ role: 'aura', ...localAnswer(kb.current, q, l, t('auraNoMatch')), note: t('auraFallback') });
+          push({ role: 'aura', ...local(), note: t('auraFallback') });
           return;
         }
       }
-      push({ role: 'aura', ...localAnswer(kb.current, q, l, t('auraNoMatch')) });
+      // A short pause so the answer feels considered rather than instant.
+      await new Promise<void>((ok) => trackedTimeout(ok, 350, 'aura.pause'));
+      if (!ctrl.signal.aborted) push({ role: 'aura', ...local() });
     } catch (e) {
       if (!ctrl.signal.aborted) push({ role: 'aura', text: `${t('loadError')} (${e instanceof Error ? e.message : String(e)})` });
     } finally {
@@ -117,14 +144,47 @@ export default function Aura() {
     void ask(input);
   };
 
+  const mic = () => {
+    if (hearing) {
+      stopMic.current?.();
+      return;
+    }
+    stopSpeaking();
+    setHearing(true);
+    stopMic.current = listen(
+      getLang(),
+      (text) => void ask(text),
+      () => {
+        setHearing(false);
+        stopMic.current = null;
+      },
+    );
+  };
+
+  const readAloud = (m: Msg) => {
+    if (speakingId === m.id) {
+      stopSpeaking();
+      setSpeakingId(null);
+      return;
+    }
+    setSpeakingId(m.id);
+    speak(m.text, getLang(), () => setSpeakingId((id) => (id === m.id ? null : id)));
+  };
+
   return (
     <section className="aura">
-      <h1 tabIndex={-1}>{t('auraTitle')}</h1>
+      <header className="aura-head">
+        <div className={`orb${busy || speakingId !== null || hearing ? ' talking' : ''}`} aria-hidden="true" />
+        <div>
+          <h1 tabIndex={-1}>{t('auraTitle')}</h1>
+          <p className="muted">{t('auraIntro')}</p>
+        </div>
+      </header>
+
       <ol className="chat" ref={list} aria-live="polite">
-        <li className="msg aura">{t('auraIntro')}</li>
         {msgs.map((m) => (
           <li key={m.id} className={`msg ${m.role}`}>
-            <p>{m.text}</p>
+            {m.role === 'aura' ? <Typed text={m.text} /> : <p>{m.text}</p>}
             {m.note && <small className="muted">{m.note}</small>}
             {m.sources && m.sources.length > 0 && (
               <p className="sources">
@@ -141,14 +201,33 @@ export default function Aura() {
                 ))}
               </p>
             )}
+            {m.role === 'aura' && voiceOut && (
+              <button className="btn small ghost speak" onClick={() => readAloud(m)} aria-pressed={speakingId === m.id}>
+                {speakingId === m.id ? '⏹' : '🔊'} {t('auraSpeak')}
+              </button>
+            )}
           </li>
         ))}
         {busy && (
-          <li className="msg aura muted" role="status">
-            {t('auraThinking')}
+          <li className="msg aura typing" role="status" aria-label={t('auraThinking')}>
+            <span />
+            <span />
+            <span />
           </li>
         )}
       </ol>
+
+      {msgs.length === 0 && (
+        <div className="suggest">
+          <span className="muted">{t('auraTry')}</span>
+          {SUGGESTIONS.map((s) => (
+            <button key={s.en} className="chip as-btn" onClick={() => void ask(pick(s, lang))}>
+              {pick(s, lang)}
+            </button>
+          ))}
+        </div>
+      )}
+
       <form className="ask" onSubmit={submit}>
         <label className="sr-only" htmlFor="aura-q">
           {t('auraPlaceholder')}
@@ -158,14 +237,28 @@ export default function Aura() {
           value={input}
           maxLength={MAX_QUESTION}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('auraPlaceholder')}
+          placeholder={hearing ? t('auraListening') : t('auraPlaceholder')}
           autoComplete="off"
         />
+        {voiceIn && (
+          <button type="button" className={`btn${hearing ? ' live' : ''}`} onClick={mic} aria-pressed={hearing}>
+            {hearing ? t('auraListening') : t('auraMic')}
+          </button>
+        )}
         <button className="btn primary" disabled={busy || !input.trim()}>
           {t('auraSend')}
         </button>
         {msgs.length > 0 && (
-          <button type="button" className="btn" onClick={() => setMsgs([])}>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => {
+              stopSpeaking();
+              setSpeakingId(null);
+              topic.current = undefined;
+              setMsgs([]);
+            }}
+          >
             {t('auraClear')}
           </button>
         )}

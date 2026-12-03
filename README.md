@@ -8,13 +8,15 @@ HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 24 imagina
 
 | Route | Content |
 |---|---|
-| `/` | Home and the 6 rooms |
-| `/salles/:id` | One room: its exhibits, AVIF/WebP artwork, "read more" text, "Ask AURA" button |
-| `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room. A plain list of rooms is shown when WebGL is unavailable or reduced motion is on |
-| `/aura` | AURA, the guide: local demo mode (keyword search), or Claude through the server |
-| `/inventeur` | The Inventor: field + challenge + constraint → an invention for 2046 (local, deterministic, saved in the browser) |
+| `/` | Home: aurora hero, three ways to visit, the 6 rooms, a 2030 → 2046 timeline of all 24 inventions |
+| `/visite` | **Guided tour**: AURA narrates every room out loud (browser speech synthesis), with auto-advance, progress bar and keyboard control |
+| `/salles/:id` | One room: its exhibits, artwork, full text, "Ask AURA" button. `#exhibit` links scroll to and highlight one exhibit |
+| `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room |
+| `/aura` | **AURA**, the guide: understands inventions, rooms, years, "surprise me" and follow-ups; suggestions, typing effect, microphone and read-aloud. Uses Claude when a key is configured |
+| `/inventeur` | **Inventor**: field + challenge + constraint → a full invention file (problem, how, impact, catch) with generated art, downloadable as a PNG card |
+| `/quiz` | **Ready for 2046?**: 6 generated questions, rank, downloadable PNG certificate |
 
-Also included: FR/EN switch, keyboard and screen-reader accessibility (skip link, focus moved on navigation, `aria-live`), and an internal performance dashboard (**Alt+Shift+P**).
+Everything works **without any API key**: voice uses the browser's Web Speech API, images are drawn in the browser. Also included: FR/EN switch, keyboard and screen-reader accessibility, and an internal performance dashboard (**Alt+Shift+P**).
 
 ## Getting started
 

@@ -1,22 +1,31 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Picture } from '../components/Picture';
-import { useJson, type RoomIndex } from '../lib/data';
+import { Status } from '../components/Status';
+import { useJson, type KbEntry, type RoomIndex } from '../lib/data';
 import { pick, useLang, useT } from '../lib/i18n';
 import { Link } from '../lib/router';
-import { Status } from '../components/Status';
 
 export default function Home() {
   const t = useT();
   const lang = useLang();
-  const { data, error, loading } = useJson<RoomIndex[]>('/data/rooms.json');
+  const { data: rooms, error, loading } = useJson<RoomIndex[]>('/data/rooms.json');
+  const { data: kb } = useJson<KbEntry[]>('/data/kb.json');
 
   useEffect(() => {
-    document.title = 'HUMANITY 2046 — Lightning Experience';
+    document.title = 'HUMANITY 2046';
   }, []);
+
+  const hue = useMemo(() => new Map(rooms?.map((r) => [r.id, r.hue]) ?? []), [rooms]);
+  const timeline = useMemo(() => (kb ? [...kb].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)) : []), [kb]);
 
   return (
     <>
       <section className="hero">
+        <div className="aurora" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
         <p className="kicker">{t('heroKicker')}</p>
         <h1 tabIndex={-1}>
           HUMANITY <span className="accent">2046</span>
@@ -24,21 +33,54 @@ export default function Home() {
         <p className="lead">{t('heroTitle')}</p>
         <p className="muted">{t('heroText')}</p>
         <div className="actions">
-          <Link className="btn primary" href="/musee">
-            {t('heroCta3d')}
+          <Link className="btn primary big" href="/visite">
+            {t('heroCtaTour')}
           </Link>
-          <Link className="btn" href="/aura">
-            {t('heroCtaAura')}
+          <Link className="btn big" href="/musee">
+            {t('heroCta3d')}
           </Link>
         </div>
       </section>
 
-      <section aria-labelledby="rooms-title">
+      <section aria-labelledby="ways-title" className="block">
+        <h2 id="ways-title">{t('waysTitle')}</h2>
+        <ul className="ways">
+          <li>
+            <Link href="/visite" className="way" style={{ ['--h' as string]: 45 }}>
+              <span className="way-icon" aria-hidden="true">
+                🎧
+              </span>
+              <strong>{t('tourTitle')}</strong>
+              <span>{t('wayTour')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/inventeur" className="way" style={{ ['--h' as string]: 290 }}>
+              <span className="way-icon" aria-hidden="true">
+                💡
+              </span>
+              <strong>{t('invTitle')}</strong>
+              <span>{t('wayInventor')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/quiz" className="way" style={{ ['--h' as string]: 160 }}>
+              <span className="way-icon" aria-hidden="true">
+                🏅
+              </span>
+              <strong>{t('quizTitle')}</strong>
+              <span>{t('wayQuiz')}</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="rooms-title" className="block">
         <h2 id="rooms-title">{t('rooms')}</h2>
         <Status loading={loading} error={error} />
-        {data && (
+        {rooms && (
           <ul className="grid">
-            {data.map((r, i) => (
+            {rooms.map((r, i) => (
               <li key={r.id} className="card" style={{ ['--h' as string]: r.hue }}>
                 <Link href={`/salles/${r.id}`} className="card-link">
                   <Picture id={r.cover} alt="" eager={i < 3} />
@@ -55,6 +97,25 @@ export default function Home() {
           </ul>
         )}
       </section>
+
+      {timeline.length > 0 && (
+        <section aria-labelledby="timeline-title" className="block">
+          <h2 id="timeline-title">{t('timelineTitle')}</h2>
+          <p className="muted">{t('timelineText')}</p>
+          <ol className="timeline">
+            {timeline.map((e) => (
+              <li key={e.id} style={{ ['--h' as string]: hue.get(e.room) ?? 45 }}>
+                <Link href={`/salles/${e.room}#${e.id}`} className="tl-item">
+                  <span className="tl-year">{e.year}</span>
+                  <span className="tl-dot" aria-hidden="true" />
+                  <strong>{pick(e.title, lang)}</strong>
+                  <small>{pick(e.roomTitle, lang)}</small>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </>
   );
 }
