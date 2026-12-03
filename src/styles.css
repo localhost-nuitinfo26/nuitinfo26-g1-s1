@@ -1412,6 +1412,52 @@ select {
   }
 }
 
+.tm-arm {
+  animation: tm-arm 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes tm-arm {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+.tm-belt {
+  animation: tm-belt 2.4s linear infinite;
+}
+
+@keyframes tm-belt {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
+
+.tm-wave-hand {
+  animation: tm-arm 0.7s ease-in-out infinite alternate;
+}
+
+.tm-walk {
+  animation: tm-walk 6s ease-in-out infinite alternate;
+}
+
+@keyframes tm-walk {
+  to {
+    transform: translateX(-40px);
+  }
+}
+
 .tm-controls {
   display: flex;
   align-items: center;

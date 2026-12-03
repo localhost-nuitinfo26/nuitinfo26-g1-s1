@@ -83,6 +83,29 @@ function Walker({ x, c }: { x: number; c: string }) {
   );
 }
 
+/** A small person standing on (x, y); `bent` gives the tired posture of heavy work. */
+function Person({ x, y, s = 1, shirt, bent = false, hat }: { x: number; y: number; s?: number; shirt: string; bent?: boolean; hat?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} strokeLinecap="round" fill="none">
+      {bent ? (
+        <>
+          <path d="M-2 -10 L-5 0 M-2 -10 L1 0" stroke="#2b2b3a" strokeWidth="3" />
+          <path d="M-2 -10 L6 -18" stroke={shirt} strokeWidth="4" />
+          <circle cx="10" cy="-19" r="3.6" fill="#ffd9b0" stroke="none" />
+          <path d="M5 -17 L9 -10" stroke={shirt} strokeWidth="2.5" />
+        </>
+      ) : (
+        <>
+          <path d="M0 -10 L-3 0 M0 -10 L3 0" stroke="#2b2b3a" strokeWidth="3" />
+          <path d="M0 -10 L0 -21" stroke={shirt} strokeWidth="4" />
+          <circle cx="0" cy="-25.5" r="3.6" fill="#ffd9b0" stroke="none" />
+          {hat && <path d="M-6 -27.5 L6 -27.5 M-3.5 -27.5 L-2.5 -31 L2.5 -31 L3.5 -27.5" stroke={hat} strokeWidth="2" />}
+        </>
+      )}
+    </g>
+  );
+}
+
 export function TimeScene({ year, air, sea, land, on, label }: { year: number; air: number; sea: number; land: number; on: (id: string) => number; label: string }) {
   const clear = Math.max(0, (air - 0.6) / 0.4); // the very last years: aurora, birds, full night sky
   const cloud = mix([30, 14, 38], [300, 40, 82], air);
@@ -493,17 +516,98 @@ export function TimeScene({ year, air, sea, land, on, label }: { year: number; a
       {/* ---------- foreground: bare trees in 2026, a blooming meadow in 2046 ---------- */}
       <path d="M0 560 L0 522 Q 150 500 300 516 Q 450 532 600 512 Q 750 496 860 516 L870 560 Z" style={{ fill: mix([25, 22, 9], [140, 45, 9], land * 0.5 + air * 0.5) }} />
       <g style={{ opacity: 1 - land }} stroke="#3a2c22" strokeWidth="3" strokeLinecap="round" fill="none">
-        {[60, 340, 700].map((x) => (
+        {[60, 340, 505].map((x) => (
           <path key={x} d={`M${x} 530 L${x} 470 M${x} 492 L${x - 18} 474 M${x} 482 L${x + 16} 462 M${x - 10} 482 L${x - 20} 470 M${x + 8} 470 L${x + 18} 466`} />
         ))}
       </g>
       <g style={{ opacity: land }}>
         <Tree x={60} y={532} s={1.9} />
         <Tree x={340} y={530} s={1.6} tone={1} />
-        <Tree x={700} y={524} s={1.8} />
+        <Tree x={505} y={528} s={1.7} />
         {[110, 150, 200, 240, 410, 460, 520, 560, 620, 770, 820].map((x, i) => (
           <circle key={x} cx={x} cy={528 + (i % 3) * 7} r="3.2" fill={['#ff7aa8', '#ffd27a', '#c58bff', '#7fd4ff'][i % 4]} />
         ))}
+      </g>
+
+      {/* ---------- robots working with people ---------- */}
+      {/* farmer greeting the solar weeders */}
+      <g style={{ opacity: on('desherbeur-solaire') }}>
+        <Person x={236} y={440} shirt="#ffb84d" hat="#f2d16b" />
+        <path d="M236 418 l8 -8" stroke="#ffb84d" strokeWidth="2.5" strokeLinecap="round" className="tm-wave-hand" style={{ transformOrigin: '236px 418px' }} />
+      </g>
+
+      {/* builder: bent under the load, then upright in the soft exosuit */}
+      <g transform="translate(420 512) scale(1.5)">
+        <g style={{ opacity: 1 - on('exosquelette-doux') }}>
+          <Person x={0} y={0} shirt="#8a8f9a" bent />
+          <rect x="-9" y="-29" width="15" height="11" rx="1.5" fill="#b07a45" stroke="#7a5230" transform="rotate(-25 -2 -24)" />
+          <circle cx="15" cy="-22" r="1.3" fill="#7fd4ff" className="tm-blink" />
+        </g>
+        <g style={{ opacity: on('exosquelette-doux') }}>
+          <Person x={0} y={0} shirt="#3b6cb2" hat="#ffcc00" />
+          <path d="M-2.5 -21 L-2.5 -10 L-4 0 M2.5 -10 L4 0" stroke="#a6ff5c" strokeWidth="1.4" fill="none" filter="url(#tm-blur)" />
+          <path d="M-2.5 -21 L-2.5 -10 L-4 0 M2.5 -10 L4 0" stroke="#d9ffb8" strokeWidth="1" fill="none" />
+          <rect x="4" y="-24" width="11" height="8" rx="1.2" fill="#c98b4f" stroke="#7a5230" />
+          <rect x="5" y="-32" width="10" height="8" rx="1.2" fill="#d9a066" stroke="#7a5230" />
+          <path d="M0 -18 L5 -19" stroke="#3b6cb2" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* e-waste heap, then the recycling robot sorting phones on a belt */}
+      <g style={{ opacity: 1 - on('robot-recycleur') }}>
+        <path d="M560 516 Q 590 476 622 486 Q 650 470 680 516 Z" fill="#4a4650" />
+        {[
+          [580, 500, 20],
+          [600, 488, -30],
+          [626, 494, 60],
+          [650, 502, -10],
+          [612, 506, 15],
+        ].map(([x, y, r]) => (
+          <rect key={x} x={x} y={y} width="10" height="6" rx="1" fill={x % 3 ? '#2b2b33' : '#6a6f7a'} stroke="#9a9aa6" strokeWidth="0.6" transform={`rotate(${r} ${x} ${y})`} />
+        ))}
+        <circle cx="632" cy="466" r="10" fill="#6f6a66" filter="url(#tm-blur)" />
+      </g>
+      <g style={{ opacity: on('robot-recycleur') }}>
+        <rect x="548" y="500" width="90" height="7" rx="3.5" fill="#3a3a48" />
+        {[556, 574, 592, 610, 628].map((x) => (
+          <circle key={x} cx={x} cy="511" r="3" fill="#6a6f7a" />
+        ))}
+        <g className="tm-belt">
+          {[552, 576, 600].map((x) => (
+            <rect key={x} x={x} y="493" width="10" height="7" rx="1.2" fill="#2b2b33" stroke="#7fd4ff" strokeWidth="0.8" />
+          ))}
+        </g>
+        {/* robot body */}
+        <rect x="646" y="486" width="22" height="26" rx="5" fill="#a6ff5c" />
+        <rect x="650" y="474" width="14" height="12" rx="3" fill="#c9ff9a" />
+        <circle cx="654" cy="480" r="1.8" fill="#05060f" />
+        <circle cx="660" cy="480" r="1.8" fill="#05060f" />
+        <path d="M657 474 L657 468" stroke="#c9ff9a" strokeWidth="1.5" />
+        <circle cx="657" cy="467" r="1.8" fill="#ff4f6d" className="tm-blink" />
+        {/* arm reaching the belt */}
+        <g className="tm-arm" style={{ transformOrigin: '648px 492px' }}>
+          <path d="M648 492 L630 482 L620 492" stroke="#c9ff9a" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M617 489 l-3 5 M623 489 l3 5" stroke="#c9ff9a" strokeWidth="2" strokeLinecap="round" />
+        </g>
+        <rect x="674" y="492" width="22" height="20" rx="3" fill="#2fbf6a" />
+        <text x="685" y="507" textAnchor="middle" fontSize="12" fill="#eafff0">♻</text>
+        <Person x={712} y={514} s={1.4} shirt="#c58bff" />
+      </g>
+
+      {/* robot tutor walking with a child */}
+      <g style={{ opacity: on('ecole-ouverte') }} className="tm-walk">
+        <g transform="translate(790 512)">
+          <rect x="-9" y="-22" width="18" height="17" rx="5" fill="#7fd4ff" />
+          <rect x="-7" y="-34" width="14" height="11" rx="4" fill="#bfeaff" />
+          <circle cx="-3" cy="-28.5" r="1.8" fill="#05060f" />
+          <circle cx="3" cy="-28.5" r="1.8" fill="#05060f" />
+          <rect x="-5" y="-19" width="10" height="7" rx="1" fill="#05060f" />
+          <path d="M-3 -16 L3 -16 M-3 -14 L1 -14" stroke="#ffd27a" strokeWidth="1" />
+          <circle cx="-5" cy="-3" r="3" fill="#3a3a48" />
+          <circle cx="5" cy="-3" r="3" fill="#3a3a48" />
+          <path d="M9 -16 L16 -12" stroke="#7fd4ff" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+        <Person x={810} y={512} s={0.95} shirt="#ff7aa8" />
       </g>
 
       {/* ---------- birds when the air is clean ---------- */}
