@@ -823,12 +823,18 @@ select {
   background: linear-gradient(160deg, hsl(var(--h) 70% 22% / 0.45), var(--bg2) 70%);
   color: var(--muted);
   text-decoration: none;
-  transition: border-color 0.2s, transform 0.2s;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
 
-.way:hover {
+.way:hover,
+.way:focus-visible {
   border-color: var(--tint);
-  transform: translateY(-3px);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px -14px color-mix(in srgb, var(--tint) 65%, transparent);
+}
+
+.way:hover .way-icon {
+  transform: scale(1.12) rotate(-6deg);
 }
 
 .way strong {
@@ -837,7 +843,16 @@ select {
 }
 
 .way-icon {
-  font-size: 1.8rem;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  margin-bottom: 0.35rem;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tint) 28%, transparent), transparent 70%);
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
+  transition: transform 0.3s;
 }
 
 .timeline {
