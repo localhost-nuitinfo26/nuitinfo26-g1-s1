@@ -28,8 +28,8 @@ export function think(kb: KbEntry[], rooms: RoomIndex[], q: string, lang: Lang, 
   if (has(q, GREETING) && tokens(q).length <= 2)
     return {
       text: fr
-        ? 'Bonjour ! Je connais les 32 inventions du musée. Demandez-moi une année, une salle, une invention… ou dites « surprends-moi ».'
-        : 'Hello! I know all 32 inventions in the museum. Ask me about a year, a room, an invention… or say “surprise me”.',
+        ? `Bonjour ! Je connais les ${kb.length} inventions du musée. Demandez-moi une année, une salle, une invention… ou dites « surprends-moi ».`
+        : `Hello! I know all ${kb.length} inventions in the museum. Ask me about a year, a room, an invention… or say “surprise me”.`,
     };
 
   if (has(q, THANKS) && tokens(q).length <= 3)

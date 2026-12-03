@@ -1,5 +1,5 @@
 /**
- * Tiny keyword retrieval over kb.json (32 entries): accent-insensitive tokens,
+ * Tiny keyword retrieval over kb.json (57 entries): accent-insensitive tokens,
  * a short stop-word list and 5-letter prefix matching so "réacteurs" finds
  * "réacteur". server/server.mjs uses the same scoring to pick the context it
  * sends to the model.
