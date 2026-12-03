@@ -454,11 +454,35 @@ main:focus {
 .exhibit {
   display: grid;
   grid-template-columns: minmax(0, 420px) 1fr;
-  gap: 1.5rem;
-  align-items: start;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--line);
+  gap: 1.75rem;
+  align-items: center;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 9%, var(--bg2)), var(--bg2) 55%);
   scroll-margin-top: 5rem;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.exhibit:hover {
+  border-color: color-mix(in srgb, var(--tint) 60%, var(--line));
+  box-shadow: 0 10px 34px -16px color-mix(in srgb, var(--tint) 60%, transparent);
+}
+
+/* every other exhibit puts its picture on the right, like a gallery wall */
+@media (min-width: 801px) {
+  .exhibit:nth-child(even) {
+    grid-template-columns: 1fr minmax(0, 420px);
+  }
+  .exhibit:nth-child(even) picture {
+    order: 2;
+  }
+}
+
+@media (max-width: 800px) {
+  .exhibit {
+    grid-template-columns: 1fr;
+  }
 }
 
 .exhibit picture {
@@ -469,11 +493,15 @@ main:focus {
 /* The exhibit a visitor arrived at from an AURA link. */
 .exhibit.spotlight {
   outline: 2px solid var(--tint);
-  outline-offset: 12px;
-  border-radius: 4px;
+  outline-offset: 4px;
 }
 
 .year {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tint) 50%, transparent);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
   font-variant-numeric: tabular-nums;
   color: var(--tint);
   font-weight: 700;
