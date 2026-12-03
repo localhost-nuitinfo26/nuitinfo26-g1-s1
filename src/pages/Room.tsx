@@ -46,9 +46,12 @@ export default function Room({ id }: { id: string }) {
       {data && (
         <>
           <header className="room-head">
-            <h1 tabIndex={-1}>{pick(data.title, lang)}</h1>
-            <p className="lead">{pick(data.tagline, lang)}</p>
-            <p className="muted">{pick(data.intro, lang)}</p>
+            <div>
+              <h1 tabIndex={-1}>{pick(data.title, lang)}</h1>
+              <p className="lead">{pick(data.tagline, lang)}</p>
+              <p className="muted">{pick(data.intro, lang)}</p>
+            </div>
+            <Picture id={`room-${data.id}`} alt="" eager className="room-cover" sizes="(max-width: 800px) 92vw, 420px" />
           </header>
           <ol className="exhibits">
             {data.exhibits.map((ex, i) => (

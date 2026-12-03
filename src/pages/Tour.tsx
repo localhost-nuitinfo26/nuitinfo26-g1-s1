@@ -150,8 +150,8 @@ export default function Tour() {
             ) : (
               <>
                 <Picture
-                  key={step.kind === 'room' ? step.room.exhibits[0].id : step.ex.id}
-                  id={step.kind === 'room' ? step.room.exhibits[0].id : step.ex.id}
+                  key={step.kind === 'room' ? `room-${step.room.id}` : step.ex.id}
+                  id={step.kind === 'room' ? `room-${step.room.id}` : step.ex.id}
                   alt=""
                   eager
                   sizes="(max-width: 800px) 92vw, 520px"
@@ -159,7 +159,7 @@ export default function Tour() {
                 />
                 <div className="stage-text">
                   <p className="kicker">
-                    {t('tourRoomIntro')} {step.kind === 'room' ? step.n : rooms!.indexOf(step.room) + 1}/6 · {pick(step.room.title, lang)}
+                    {t('tourRoomIntro')} {step.kind === 'room' ? step.n : rooms!.indexOf(step.room) + 1}/{rooms!.length} · {pick(step.room.title, lang)}
                   </p>
                   {step.kind === 'room' ? (
                     <>

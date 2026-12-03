@@ -2,7 +2,8 @@
  * Asset pipeline (runs at build time, never in the browser):
  *  1. Splits content.mjs into public/data/rooms.json (small index) plus
  *     public/data/rooms/<id>.json (loaded on demand) and public/data/kb.json (AURA knowledge).
- *  2. Renders one procedural artwork per exhibit to AVIF and WebP at 2 widths
+ *  2. Renders one themed cover per room (scripts/covers.mjs) and one procedural
+ *     artwork per exhibit to AVIF and WebP at 2 widths
  *     (320w and 640w, 16:10). The browser picks the smallest format and size it supports.
  *
  * Usage: node scripts/generate-assets.mjs
@@ -12,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { rooms } from './content.mjs';
+import { coverSvg, hasCover } from './covers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -27,7 +29,7 @@ const index = rooms.map((r) => ({
   hue: r.hue,
   title: r.title,
   tagline: r.tagline,
-  cover: r.exhibits[0].id,
+  cover: hasCover(r.id) ? `room-${r.id}` : r.exhibits[0].id,
   count: r.exhibits.length,
 }));
 await writeFile(join(pub, 'data', 'rooms.json'), JSON.stringify(index));
@@ -116,19 +118,22 @@ function artwork(hue, motif, seed) {
 
 let bytes = 0;
 let files = 0;
-for (const room of rooms) {
-  for (const ex of room.exhibits) {
-    const svg = Buffer.from(artwork(room.hue, ex.motif, ex.id));
-    for (const w of WIDTHS) {
-      const h = Math.round(w * RATIO);
-      const base = sharp(svg, { density: 72 }).resize(w, h);
-      const avif = await base.clone().avif({ quality: 50, effort: 6 }).toBuffer();
-      const webp = await base.clone().webp({ quality: 72, effort: 6 }).toBuffer();
-      await writeFile(join(pub, 'img', `${ex.id}-${w}.avif`), avif);
-      await writeFile(join(pub, 'img', `${ex.id}-${w}.webp`), webp);
-      bytes += avif.length + webp.length;
-      files += 2;
-    }
+// One themed cover per room (room-<id>), then one abstract artwork per exhibit.
+const jobs = [
+  ...rooms.filter((r) => hasCover(r.id)).map((r) => ({ id: `room-${r.id}`, svg: coverSvg(r) })),
+  ...rooms.flatMap((room) => room.exhibits.map((ex) => ({ id: ex.id, svg: artwork(room.hue, ex.motif, ex.id) }))),
+];
+for (const { id, svg: markup } of jobs) {
+  const svg = Buffer.from(markup);
+  for (const w of WIDTHS) {
+    const h = Math.round(w * RATIO);
+    const base = sharp(svg, { density: 72 }).resize(w, h);
+    const avif = await base.clone().avif({ quality: 50, effort: 6 }).toBuffer();
+    const webp = await base.clone().webp({ quality: 72, effort: 6 }).toBuffer();
+    await writeFile(join(pub, 'img', `${id}-${w}.avif`), avif);
+    await writeFile(join(pub, 'img', `${id}-${w}.webp`), webp);
+    bytes += avif.length + webp.length;
+    files += 2;
   }
 }
 console.log(`data: ${rooms.length} rooms, kb ${kb.length} entries`);

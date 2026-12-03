@@ -374,8 +374,29 @@ main:focus {
 }
 
 .room-head {
-  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 2rem;
+  align-items: center;
   margin-bottom: 2.5rem;
+}
+
+.room-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--tint) 22%, transparent);
+}
+
+@media (max-width: 800px) {
+  .room-head {
+    grid-template-columns: 1fr;
+  }
+  .room-cover {
+    order: -1;
+  }
 }
 
 .room-head h1 {
