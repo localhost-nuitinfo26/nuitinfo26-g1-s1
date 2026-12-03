@@ -256,6 +256,17 @@ main:focus {
   border: 0;
   color: #12030a;
   font-weight: 600;
+  transition: transform 0.15s, box-shadow 0.25s;
+}
+
+.btn.primary:hover {
+  box-shadow: 0 8px 26px -8px var(--pink);
+  transform: translateY(-1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 .btn.small {
@@ -927,8 +938,19 @@ select {
   line-height: 1.25;
 }
 
-.tl-item:hover strong {
+.tl-item:hover strong,
+.tl-item:focus-visible strong {
   color: var(--tint);
+}
+
+.tl-dot {
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.tl-item:hover .tl-dot,
+.tl-item:focus-visible .tl-dot {
+  transform: scale(1.45);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 22px 4px var(--tint);
 }
 
 .tl-item small {
