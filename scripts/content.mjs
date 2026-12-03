@@ -242,6 +242,10 @@ export const rooms = [
         title: { fr: "L’IA Transparente", en: "Transparent AI" },
         summary: { fr: "Chaque décision d’une IA peut être expliquée et contestée.", en: "Every AI decision can be explained and challenged." },
         body: { fr: "Une loi mondiale impose aux IA de montrer leurs raisons et de laisser le dernier mot à un humain. La confiance est revenue.", en: "A global law requires AI systems to show their reasons and leave the last word to a human. Trust came back." } },
+      { id: 'musique-partagee', year: 2038, motif: 'waves',
+        title: { fr: "La Musique Partagée", en: "Shared Music" },
+        summary: { fr: "Des orchestres jouent ensemble à travers les continents.", en: "Orchestras play together across continents." },
+        body: { fr: "Un réseau sans latence permet à des musiciens de Nouakchott, Lima et Séoul de jouer en direct dans le même concert. L’IA aide sans jamais remplacer l’artiste.", en: "A zero-latency network lets musicians in Nouakchott, Lima and Seoul play live in the same concert. AI helps without ever replacing the artist." } },
     ],
   },
   {
