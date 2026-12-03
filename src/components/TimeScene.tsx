@@ -83,6 +83,54 @@ function Walker({ x, c }: { x: number; c: string }) {
   );
 }
 
+/**
+ * Where each visible change sits in the scene: [anchor x, anchor y, label x, label y].
+ * Inventions with nothing to draw (a vaccine, a translator…) only appear in the list.
+ */
+export const LABELS: Record<string, [number, number, number, number]> = {
+  'veille-climat': [420, 58, 446, 40],
+  'peau-solaire': [100, 430, 16, 470],
+  'sols-vivants': [140, 392, 16, 404],
+  'rue-jardin': [632, 452, 470, 446],
+  'exosquelette-doux': [425, 478, 240, 470],
+  'forets-kelp': [936, 500, 890, 548],
+  'desherbeur-solaire': [340, 428, 262, 414],
+  'reseau-partage': [214, 240, 226, 222],
+  'plastique-zero': [1000, 470, 944, 446],
+  'ferme-verticale': [732, 330, 682, 296],
+  'recifs-3d': [1100, 548, 1010, 530],
+  'nettoyage-orbital': [600, 60, 600, 16],
+  'essaim-sauveteur': [694, 168, 706, 150],
+  'fusion-compacte': [352, 350, 312, 306],
+  'habitat-modulaire': [918, 372, 880, 346],
+  'ecole-ouverte': [790, 482, 760, 456],
+  'tram-volant': [650, 252, 520, 226],
+  'grande-muraille-verte': [96, 330, 16, 300],
+  'batterie-sel': [515, 404, 470, 352],
+  'robot-recycleur': [657, 474, 600, 456],
+  'station-commune': [640, 100, 580, 74],
+  'chant-baleines': [1060, 490, 1080, 470],
+  'base-lunaire': [312, 62, 250, 114],
+};
+
+function Tag({ id, title, year, fresh }: { id: string; title: string; year: number; fresh: boolean }) {
+  const [ax, ay, lx0, ly] = LABELS[id];
+  const text = `${year} · ${title}`;
+  const w = text.length * 5.4 + 14;
+  const lx = Math.min(lx0, 1194 - w);
+  const ex = Math.max(lx, Math.min(ax, lx + w)); // end of the leader on the pill's edge
+  return (
+    <g className={fresh ? 'tm-tag fresh' : 'tm-tag'}>
+      <line x1={ax} y1={ay} x2={ex} y2={ly} />
+      <circle cx={ax} cy={ay} r="2.5" />
+      <rect x={lx} y={ly - 8} width={w} height="16" rx="8" />
+      <text x={lx + 7} y={ly + 3.5}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
 /** A small person standing on (x, y); `bent` gives the tired posture of heavy work. */
 function Person({ x, y, s = 1, shirt, bent = false, hat }: { x: number; y: number; s?: number; shirt: string; bent?: boolean; hat?: string }) {
   return (
@@ -106,7 +154,19 @@ function Person({ x, y, s = 1, shirt, bent = false, hat }: { x: number; y: numbe
   );
 }
 
-export function TimeScene({ year, air, sea, land, on, label }: { year: number; air: number; sea: number; land: number; on: (id: string) => number; label: string }) {
+type Props = {
+  year: number;
+  air: number;
+  sea: number;
+  land: number;
+  on: (id: string) => number;
+  label: string;
+  /** Invention id → [title in the current language, year]; shown as tags when `tags` is on. */
+  titles: Map<string, [string, number]>;
+  tags: boolean;
+};
+
+export function TimeScene({ year, air, sea, land, on, label, titles, tags }: Props) {
   const clear = Math.max(0, (air - 0.6) / 0.4); // the very last years: aurora, birds, full night sky
   const cloud = mix([30, 14, 38], [300, 40, 82], air);
   return (
@@ -625,6 +685,18 @@ export function TimeScene({ year, air, sea, land, on, label }: { year: number; a
       {/* ---------- smog and lens ---------- */}
       <rect width="1200" height="560" fill="url(#tm-haze)" style={{ opacity: 1 - air }} pointerEvents="none" />
       <rect width="1200" height="560" fill="url(#tm-vignette)" pointerEvents="none" />
+
+      {/* ---------- labels: one per visible change ---------- */}
+      {tags && (
+        <g aria-hidden="true">
+          {Object.keys(LABELS)
+            .filter((id) => on(id) && titles.has(id))
+            .map((id) => {
+              const [title, y] = titles.get(id)!;
+              return <Tag key={id} id={id} title={title} year={y} fresh={y === year} />;
+            })}
+        </g>
+      )}
 
       <text x="36" y="84" className="tm-year">
         {year}

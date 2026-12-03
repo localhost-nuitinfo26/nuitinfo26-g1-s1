@@ -146,6 +146,9 @@ const dict = {
     en: 'Today. Smog, plastic, exhausted fields… but nothing is written yet.',
   },
   tmNew: { fr: 'Nouveau cette année :', en: 'New this year:' },
+  tmLabels: { fr: '🏷 Étiquettes', en: '🏷 Labels' },
+  tmAll: { fr: 'Tous les changements depuis 2026', en: 'Every change since 2026' },
+  tmSeen: { fr: 'Visible dans la scène', en: 'Visible in the scene' },
   tmNone: { fr: 'Pas de nouvelle invention cette année : le monde se prépare.', en: 'No new invention this year: the world is getting ready.' },
   tmMetrics: {
     fr: 'Indicateurs imaginaires du musée, calculés à partir des inventions déjà apparues.',

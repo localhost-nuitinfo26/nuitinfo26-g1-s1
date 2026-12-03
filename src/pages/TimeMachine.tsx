@@ -10,7 +10,7 @@ import { useJson, type KbEntry, type L10n, type RoomIndex } from '../lib/data';
 import { pick, useLang, useT } from '../lib/i18n';
 import { Link } from '../lib/router';
 import { Status } from '../components/Status';
-import { TimeScene } from '../components/TimeScene';
+import { LABELS, TimeScene } from '../components/TimeScene';
 import { trackedTimeout } from '../performance/resourceTracker';
 
 const START = 2026;
@@ -34,6 +34,7 @@ export default function TimeMachine() {
   const { data: rooms } = useJson<RoomIndex[]>('/data/rooms.json');
   const [year, setYear] = useState(START);
   const [playing, setPlaying] = useState(false);
+  const [tags, setTags] = useState(true);
 
   useEffect(() => {
     if (!playing) return;
@@ -45,6 +46,7 @@ export default function TimeMachine() {
   }, [playing, year]);
 
   const yearOf = useMemo(() => new Map((kb ?? []).map((e) => [e.id, e.year])), [kb]);
+  const titles = useMemo(() => new Map((kb ?? []).map((e) => [e.id, [pick(e.title, lang), e.year] as [string, number]])), [kb, lang]);
   const hue = useMemo(() => new Map((rooms ?? []).map((r) => [r.id, r.hue])), [rooms]);
   /** 1 once the invention exists, else 0: drives the opacity of its part of the scene. */
   const on = (id: string) => ((yearOf.get(id) ?? Infinity) <= year ? 1 : 0);
@@ -59,6 +61,7 @@ export default function TimeMachine() {
   const time = (year - START) / (END - START);
   const unlocked = (kb ?? []).filter((e) => e.year <= year).length;
   const news = (kb ?? []).filter((e) => e.year === year);
+  const history = (kb ?? []).filter((e) => e.year <= year).sort((a, b) => a.year - b.year || (LABELS[a.id] ? 0 : 1) - (LABELS[b.id] ? 0 : 1));
 
   const toggle = () => {
     if (!playing && year >= END) setYear(START);
@@ -74,7 +77,7 @@ export default function TimeMachine() {
       {kb && (
         <>
           <div className="tm-scene">
-            <TimeScene year={year} air={air} sea={sea} land={land} on={on} label={`${t('tmTitle')} : ${year}`} />
+            <TimeScene year={year} air={air} sea={sea} land={land} on={on} label={`${t('tmTitle')} : ${year}`} titles={titles} tags={tags} />
           </div>
 
           <div className="tm-controls">
@@ -100,6 +103,9 @@ export default function TimeMachine() {
                 <span>{END}</span>
               </span>
             </label>
+            <button type="button" className="btn ghost" aria-pressed={tags} onClick={() => setTags((v) => !v)}>
+              {t('tmLabels')}
+            </button>
           </div>
 
           <div className="tm-panel">
@@ -144,6 +150,22 @@ export default function TimeMachine() {
               <p className="hint">{t('tmMetrics')}</p>
             </div>
           </div>
+
+          {history.length > 0 && (
+            <section className="tm-history" aria-labelledby="tm-history-title">
+              <h2 id="tm-history-title">{t('tmAll')}</h2>
+              <ol>
+                {history.map((e) => (
+                  <li key={e.id} className={e.year === year ? 'fresh' : undefined} style={{ ['--h' as string]: hue.get(e.room) ?? 45 }}>
+                    <span className="tm-h-year">{e.year}</span>
+                    <Link href={`/salles/${e.room}#${e.id}`}>{pick(e.title, lang)}</Link>
+                    <span className="tm-h-room">{pick(e.roomTitle, lang)}</span>
+                    {LABELS[e.id] && <span className="tm-h-seen" title={t('tmSeen')} aria-label={t('tmSeen')}>👁</span>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </>
       )}
     </section>
