@@ -55,6 +55,15 @@ export default function Home() {
             </Link>
           </li>
           <li>
+            <Link href="/temps" className="way" style={{ ['--h' as string]: 200 }}>
+              <span className="way-icon" aria-hidden="true">
+                ⏳
+              </span>
+              <strong>{t('tmTitle')}</strong>
+              <span>{t('wayTime')}</span>
+            </Link>
+          </li>
+          <li>
             <Link href="/inventeur" className="way" style={{ ['--h' as string]: 290 }}>
               <span className="way-icon" aria-hidden="true">
                 💡

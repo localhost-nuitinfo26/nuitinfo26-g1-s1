@@ -14,6 +14,7 @@ HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 32 imagina
 | `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room |
 | `/aura` | **AURA**, the guide: understands inventions, rooms, years, "surprise me" and follow-ups; suggestions, typing effect, microphone and read-aloud. Uses Gemini (free) or Claude when a key is configured |
 | `/inventeur` | **Inventor**: field + challenge + constraint → a full invention file (problem, how, impact, catch) with generated art, downloadable as a PNG card |
+| `/temps` | **Time machine**: a slider from 2026 to 2046 transforms one scene (smog, cars, plastic → clean sky, garden streets, the whale back), each change tied to a museum invention, with live indicators |
 | `/quiz` | **Ready for 2046?**: 6 generated questions, rank, downloadable PNG certificate |
 
 Everything works **without any API key**: voice uses the browser's Web Speech API, images are drawn in the browser. Also included: FR/EN switch, keyboard and screen-reader accessibility, and an internal performance dashboard (**Alt+Shift+P**).

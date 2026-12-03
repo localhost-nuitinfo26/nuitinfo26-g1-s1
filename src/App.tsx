@@ -11,6 +11,7 @@ const Aura = lazy(() => import('./pages/Aura'));
 const Inventor = lazy(() => import('./pages/Inventor'));
 const Tour = lazy(() => import('./pages/Tour'));
 const Quiz = lazy(() => import('./pages/Quiz'));
+const TimeMachine = lazy(() => import('./pages/TimeMachine'));
 
 const PERF = import.meta.env.DEV || import.meta.env.VITE_PERF_DASHBOARD === 'true';
 const PerfDashboard = PERF ? lazy(() => import('./performance/PerfDashboard')) : null;
@@ -24,6 +25,7 @@ function route(path: string) {
   if (match('/inventeur', path)) return <Inventor />;
   if (match('/visite', path)) return <Tour />;
   if (match('/quiz', path)) return <Quiz />;
+  if (match('/temps', path)) return <TimeMachine />;
   return <NotFound />;
 }
 
@@ -61,6 +63,7 @@ export default function App() {
         <nav aria-label="Navigation">
           <Link href="/">{t('navHome')}</Link>
           <Link href="/visite">{t('navTour')}</Link>
+          <Link href="/temps">{t('navTime')}</Link>
           <Link href="/musee">{t('nav3d')}</Link>
           <Link href="/aura">{t('navAura')}</Link>
           <Link href="/inventeur">{t('navInventor')}</Link>
