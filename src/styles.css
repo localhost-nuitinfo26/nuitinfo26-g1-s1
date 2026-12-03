@@ -1327,6 +1327,91 @@ select {
   }
 }
 
+.tm-twinkle {
+  animation: tm-blink 2.4s ease-in-out infinite;
+}
+
+.tm-drift {
+  animation: tm-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes tm-drift {
+  to {
+    transform: translateX(40px);
+  }
+}
+
+.tm-aurora {
+  animation: tm-drift 9s ease-in-out infinite alternate;
+}
+
+.tm-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tm-pulse 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes tm-pulse {
+  to {
+    transform: scale(1.15);
+  }
+}
+
+.tm-sway {
+  animation: tm-sway 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes tm-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+.tm-swim {
+  animation: tm-swim 7s ease-in-out infinite alternate;
+}
+
+@keyframes tm-swim {
+  to {
+    transform: translate(-36px, 6px);
+  }
+}
+
+.tm-school {
+  animation: tm-swim 4s ease-in-out infinite alternate-reverse;
+}
+
+.tm-bob,
+.tm-wave {
+  animation: tm-bob 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes tm-bob {
+  to {
+    transform: translateY(3px);
+  }
+}
+
+.tm-shimmer {
+  animation: tm-blink 1.8s ease-in-out infinite;
+}
+
+.tm-birds {
+  animation: tm-birds 14s linear infinite;
+}
+
+@keyframes tm-birds {
+  from {
+    transform: translate(-120px, 20px);
+  }
+  to {
+    transform: translate(420px, -40px);
+  }
+}
+
 .tm-controls {
   display: flex;
   align-items: center;
