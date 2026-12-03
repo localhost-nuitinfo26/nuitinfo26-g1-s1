@@ -146,6 +146,8 @@ const dict = {
     en: 'Today. Smog, plastic, exhausted fields… but nothing is written yet.',
   },
   tmNew: { fr: 'Nouveau cette année :', en: 'New this year:' },
+  tlPause: { fr: '⏸ Arrêter le défilement', en: '⏸ Stop scrolling' },
+  tlPlay: { fr: '▶ Défilement automatique', en: '▶ Auto-scroll' },
   tmLabels: { fr: '🏷 Étiquettes', en: '🏷 Labels' },
   tmAll: { fr: 'Tous les changements depuis 2026', en: 'Every change since 2026' },
   tmSeen: { fr: 'Visible dans la scène', en: 'Visible in the scene' },

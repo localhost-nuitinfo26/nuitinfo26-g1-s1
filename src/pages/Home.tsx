@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useAutoScroll } from '../lib/useAutoScroll';
 import { Picture } from '../components/Picture';
 import { Status } from '../components/Status';
 import { useJson, type KbEntry, type RoomIndex } from '../lib/data';
@@ -17,6 +18,8 @@ export default function Home() {
 
   const hue = useMemo(() => new Map(rooms?.map((r) => [r.id, r.hue]) ?? []), [rooms]);
   const timeline = useMemo(() => (kb ? [...kb].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)) : []), [kb]);
+  const tlRef = useRef<HTMLOListElement>(null);
+  const auto = useAutoScroll(tlRef, timeline.length > 0);
 
   return (
     <>
@@ -109,9 +112,18 @@ export default function Home() {
 
       {timeline.length > 0 && (
         <section aria-labelledby="timeline-title" className="block">
-          <h2 id="timeline-title">{t('timelineTitle')}</h2>
-          <p className="muted">{t('timelineText')}</p>
-          <ol className="timeline">
+          <div className="tl-head">
+            <div>
+              <h2 id="timeline-title">{t('timelineTitle')}</h2>
+              <p className="muted">{t('timelineText')}</p>
+            </div>
+            {auto.available && (
+              <button type="button" className="btn ghost tl-toggle" aria-pressed={auto.playing} onClick={auto.toggle}>
+                {auto.playing ? t('tlPause') : t('tlPlay')}
+              </button>
+            )}
+          </div>
+          <ol className="timeline" ref={tlRef}>
             {timeline.map((e) => (
               <li key={e.id} style={{ ['--h' as string]: hue.get(e.room) ?? 45 }}>
                 <Link href={`/salles/${e.room}#${e.id}`} className="tl-item">
