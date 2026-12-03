@@ -12,7 +12,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, normalize as normPath, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAX_BODY, answerAura, getModel, rateLimited } from './aura-core.mjs';
+import { MAX_BODY, answerAura, getModel, getProvider, rateLimited } from './aura-core.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 try {
@@ -118,10 +118,10 @@ async function serveStatic(req, res) {
 createServer((req, res) => {
   const url = req.url ?? '/';
   if (url === '/api/aura' && req.method === 'POST') return void handleAura(req, res);
-  if (url === '/api/health') return send(res, 200, { ok: true, model: getModel() });
+  if (url === '/api/health') return send(res, 200, { ok: true, provider: getProvider(), model: getModel() });
   if (url.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
   return void serveStatic(req, res);
 }).listen(PORT, HOST, () => {
-  console.log(`AURA server on http://${HOST}:${PORT} (model ${getModel()})`);
+  console.log(`AURA server on http://${HOST}:${PORT} (${getProvider()}, model ${getModel()})`);
 });

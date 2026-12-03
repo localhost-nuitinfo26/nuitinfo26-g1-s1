@@ -1,7 +1,7 @@
 /**
  * Vercel serverless function: POST /api/aura { question, lang } -> { answer, sources }.
- * Same logic as the local server (server/aura-core.mjs). Set ANTHROPIC_API_KEY
- * (and optionally AURA_MODEL) in the Vercel project's Environment Variables.
+ * Same logic as the local server (server/aura-core.mjs). Set GEMINI_API_KEY (free)
+ * or ANTHROPIC_API_KEY in the Vercel project's Environment Variables.
  */
 import { MAX_BODY, answerAura, rateLimited } from '../server/aura-core.mjs';
 

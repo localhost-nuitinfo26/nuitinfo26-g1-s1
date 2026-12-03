@@ -1,7 +1,7 @@
 /**
  * AURA logic shared by the local server (server/server.mjs) and the Vercel
- * function (api/aura.js): input validation, rate limiting, the Claude call and
- * the "see in the museum" links. Returns { status, body }; the caller sends it.
+ * function (api/aura.js): input validation, rate limiting, the AI call (Gemini
+ * or Claude) and the "see in the museum" links. Returns { status, body }; the caller sends it.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import kb from '../public/data/kb.json' with { type: 'json' };
@@ -10,8 +10,20 @@ export const MAX_BODY = 8 * 1024;
 const MAX_QUESTION = 500;
 const RATE = { windowMs: 60_000, max: 12 };
 
-/** Read when called, so a .env loaded after this module is imported still applies. */
-export const getModel = () => process.env.AURA_MODEL || 'claude-haiku-5-5';
+/**
+ * Which AI answers: Gemini when GEMINI_API_KEY is set (free tier), otherwise
+ * Claude. AURA_PROVIDER=gemini|anthropic forces one. Read when called, so a .env
+ * loaded after this module is imported still applies.
+ */
+export const getProvider = () =>
+  process.env.AURA_PROVIDER === 'anthropic' || process.env.AURA_PROVIDER === 'gemini'
+    ? process.env.AURA_PROVIDER
+    : process.env.GEMINI_API_KEY
+      ? 'gemini'
+      : 'anthropic';
+
+export const getModel = () =>
+  getProvider() === 'gemini' ? process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite' : process.env.AURA_MODEL || 'claude-haiku-5-5';
 
 // The whole museum (24 entries, a few thousand tokens) goes into a frozen system
 // prompt that is cached, so every question pays only for its own few tokens.
@@ -78,6 +90,45 @@ async function askClaude(question, lang) {
   return text || (lang === 'fr' ? 'Je n’ai pas de réponse pour le moment.' : 'I have no answer right now.');
 }
 
+/* ---------------- Gemini (REST, no extra dependency) ---------------- */
+class GeminiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function askGemini(question, lang) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new GeminiError(401, 'GEMINI_API_KEY is not set');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, // key in a header, never in the URL
+    signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: `Langue de réponse : ${lang}\nQuestion du visiteur : ${question}` }] }],
+      generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
+    }),
+  });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) throw new GeminiError(r.status, json?.error?.message ?? `HTTP ${r.status}`);
+
+  const candidate = json.candidates?.[0];
+  if (!candidate || json.promptFeedback?.blockReason || candidate.finishReason === 'SAFETY') {
+    return lang === 'fr'
+      ? 'Je préfère ne pas répondre à cette question. Parlons plutôt des inventions du musée !'
+      : 'I would rather not answer that. Let’s talk about the museum’s inventions instead!';
+  }
+  const text = (candidate.content?.parts ?? [])
+    .filter((p) => typeof p.text === 'string' && !p.thought)
+    .map((p) => p.text)
+    .join('')
+    .trim();
+  return text || (lang === 'fr' ? 'Je n’ai pas de réponse pour le moment.' : 'I have no answer right now.');
+}
+
 /** Per-IP sliding window. In-memory: per process locally, per warm instance on Vercel. */
 const hits = new Map();
 export function rateLimited(ip) {
@@ -96,9 +147,19 @@ export async function answerAura(payload) {
   if (!question) return { status: 400, body: { error: 'Missing question' } };
 
   try {
-    const answer = await askClaude(question, lang);
+    const answer = getProvider() === 'gemini' ? await askGemini(question, lang) : await askClaude(question, lang);
     return { status: 200, body: { answer, sources: sources(question, lang) } };
   } catch (e) {
+    if (e instanceof GeminiError) {
+      console.error(`[aura] Gemini error ${e.status} (model ${getModel()}):`, e.message);
+      if (e.status === 429) return { status: 429, body: { error: 'AI service busy, retry later' } };
+      if (e.status === 400 || e.status === 401 || e.status === 403) return { status: 503, body: { error: 'AI service not configured' } };
+      return { status: 502, body: { error: 'AI service error' } };
+    }
+    if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+      console.error('[aura] AI request timed out');
+      return { status: 504, body: { error: 'AI service timed out' } };
+    }
     if (e instanceof Anthropic.AuthenticationError) {
       console.error('[aura] authentication failed: check ANTHROPIC_API_KEY');
       return { status: 503, body: { error: 'AI service not configured' } };

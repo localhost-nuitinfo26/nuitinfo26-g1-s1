@@ -12,7 +12,7 @@ HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 24 imagina
 | `/visite` | **Guided tour**: AURA narrates every room out loud (browser speech synthesis), with auto-advance, progress bar and keyboard control |
 | `/salles/:id` | One room: its exhibits, artwork, full text, "Ask AURA" button. `#exhibit` links scroll to and highlight one exhibit |
 | `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room |
-| `/aura` | **AURA**, the guide: understands inventions, rooms, years, "surprise me" and follow-ups; suggestions, typing effect, microphone and read-aloud. Uses Claude when a key is configured |
+| `/aura` | **AURA**, the guide: understands inventions, rooms, years, "surprise me" and follow-ups; suggestions, typing effect, microphone and read-aloud. Uses Gemini (free) or Claude when a key is configured |
 | `/inventeur` | **Inventor**: field + challenge + constraint → a full invention file (problem, how, impact, catch) with generated art, downloadable as a PNG card |
 | `/quiz` | **Ready for 2046?**: 6 generated questions, rank, downloadable PNG certificate |
 
@@ -39,16 +39,18 @@ npm run dev          # http://localhost:5173
 
 ### Turning on AI for AURA (optional)
 
-Without any setup, AURA answers locally from the knowledge base, at no cost. To answer with Claude:
+Without any setup, AURA answers locally from the knowledge base, at no cost. To answer with a real AI, either **Gemini (free tier)** or **Claude**:
 
 ```bash
 cp .env.example .env
-# in .env: ANTHROPIC_API_KEY=...   and   VITE_AURA_REMOTE=true
+# in .env:  GEMINI_API_KEY=...  (free key: https://aistudio.google.com/apikey)
+#      or:  ANTHROPIC_API_KEY=...
+# and:      VITE_AURA_REMOTE=true
 npm run build
 npm run api          # serves the site AND /api/aura on http://127.0.0.1:8787
 ```
 
-The key stays on the server and is never bundled. The model comes from `AURA_MODEL` (default `claude-haiku-5-5`). The whole museum is sent as a cached system prompt, so each question costs only a few tokens. The server limits request size and rate per IP. If the API fails, AURA falls back to its local answer and says so.
+Gemini is used when `GEMINI_API_KEY` is set (model from `GEMINI_MODEL`, default `gemini-3.1-flash-lite`), otherwise Claude (model from `AURA_MODEL`, default `claude-haiku-5-5`). `AURA_PROVIDER=gemini|anthropic` forces one. `GET /api/health` shows which is active. The key stays on the server and is never bundled. The whole museum is sent as the system prompt, so AURA answers only from the exhibits. The server limits request size and rate per IP. If the AI fails (no key, quota reached, timeout), AURA falls back to its local answer and says so: the demo never breaks.
 
 In development, `npm run dev` sends `/api` to `npm run api`.
 
@@ -63,13 +65,15 @@ src/
   lib/                      router (History API), data (LRU + abort), i18n, settings (WebGL check), search
   performance/              resource tracker, memory monitor, metrics, budgets, dashboard
   styles.css
-server/server.mjs           AURA API (Anthropic SDK) + static server
+server/aura-core.mjs        AURA logic: Gemini (REST) or Claude (Anthropic SDK), validation, rate limit
+server/server.mjs           local AURA API + static server
+api/aura.js                 the same AURA API as a Vercel function
 scripts/                    content.mjs (content), generate-assets.mjs, measure-memory.mjs
 public/                     generated data and images, _headers / _redirects (Netlify, Cloudflare Pages)
 ```
 
 ## Deployment
 
-- **Vercel** (recommended): import the GitHub repo; `vercel.json` sets the build, the SPA fallback and the COOP/COEP headers, and `api/aura.js` serves AURA. Add `ANTHROPIC_API_KEY` and `VITE_AURA_REMOTE=true` in Project Settings → Environment Variables to turn on Claude.
+- **Vercel** (recommended): import the GitHub repo; `vercel.json` sets the build, the SPA fallback and the COOP/COEP headers, and `api/aura.js` serves AURA. Add `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`) and `VITE_AURA_REMOTE=true` in Project Settings → Environment Variables, then redeploy, to turn on the AI.
 - **Static** (Netlify, Cloudflare Pages): publish `dist/`. `public/_headers` and `public/_redirects` set the COOP/COEP headers and the SPA fallback. AURA then runs in local mode.
 - **Node** (with AI): `npm run build && npm run api`, behind a reverse proxy. Set `HOST=0.0.0.0` and `PORT` if needed.
