@@ -25,7 +25,7 @@ export const getProvider = () =>
 export const getModel = () =>
   getProvider() === 'gemini' ? process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite' : process.env.AURA_MODEL || 'claude-haiku-5-5';
 
-// The whole museum (24 entries, a few thousand tokens) goes into a frozen system
+// The whole museum (32 entries, a few thousand tokens) goes into a frozen system
 // prompt that is cached, so every question pays only for its own few tokens.
 const SYSTEM = [
   'Tu es AURA, la guide du musée numérique « HUMANITY 2046 ». Le musée présente, comme une exposition d’anticipation, des inventions imaginaires datées de 2030 à 2046.',

@@ -36,7 +36,7 @@ export default function Tour() {
     document.title = `${t('tourTitle')} — HUMANITY 2046`;
   }, [t]);
 
-  // Load the index, then the six room files in parallel (about 15 KB in total).
+  // Load the index, then the room files in parallel (about 15 KB in total).
   useEffect(() => {
     const ctrl = new AbortController();
     loadJson<RoomIndex[]>('/data/rooms.json', ctrl.signal)

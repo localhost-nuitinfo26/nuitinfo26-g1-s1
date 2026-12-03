@@ -28,8 +28,8 @@ export function think(kb: KbEntry[], rooms: RoomIndex[], q: string, lang: Lang, 
   if (has(q, GREETING) && tokens(q).length <= 2)
     return {
       text: fr
-        ? 'Bonjour ! Je connais les 24 inventions du musée. Demandez-moi une année, une salle, une invention… ou dites « surprends-moi ».'
-        : 'Hello! I know all 24 inventions in the museum. Ask me about a year, a room, an invention… or say “surprise me”.',
+        ? 'Bonjour ! Je connais les 32 inventions du musée. Demandez-moi une année, une salle, une invention… ou dites « surprends-moi ».'
+        : 'Hello! I know all 32 inventions in the museum. Ask me about a year, a room, an invention… or say “surprise me”.',
     };
 
   if (has(q, THANKS) && tokens(q).length <= 3)
@@ -111,8 +111,8 @@ export function think(kb: KbEntry[], rooms: RoomIndex[], q: string, lang: Lang, 
   if (!hits.length)
     return {
       text: fr
-        ? 'Je n’ai rien trouvé à ce sujet dans le musée. Essayez une salle (énergie, santé, océans, villes, espace, esprit), une année comme 2040, ou dites « surprends-moi ».'
-        : 'I found nothing about that in the museum. Try a room (energy, health, oceans, cities, space, mind), a year such as 2040, or say “surprise me”.',
+        ? 'Je n’ai rien trouvé à ce sujet dans le musée. Essayez une salle (énergie, santé, océans, villes, espace, esprit, robots, agriculture), une année comme 2040, ou dites « surprends-moi ».'
+        : 'I found nothing about that in the museum. Try a room (energy, health, oceans, cities, space, mind, robots, farming), a year such as 2040, or say “surprise me”.',
     };
 
   const [best, ...rest] = hits;

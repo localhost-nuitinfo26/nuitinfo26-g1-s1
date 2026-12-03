@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import { trackedFetch } from '../performance/resourceTracker';
 
-const MAX_ENTRIES = 10; // index + kb + the 6 rooms of the guided tour, with room to spare
+const MAX_ENTRIES = 12; // index + kb + the 8 rooms of the guided tour, with room to spare
 const cache = new Map<string, unknown>();
 
 function remember(url: string, value: unknown) {
