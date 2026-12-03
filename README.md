@@ -2,13 +2,13 @@
 
 Nuit de l'Info 2026, G1, side challenge S1 (Red Bull: **Big Ideas. Small Footprint. Maximum Performance.**)
 
-HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 57 imaginary inventions from 2030 to 2046, in 8 rooms. It is designed to stay well under the **300 MB** memory limit. The peak measured on the production build is **152.7 MB** for renderer + GPU; see [PERFORMANCE.md](PERFORMANCE.md).
+HUMANITY 2046 is an immersive, bilingual (FR/EN) digital museum about 60 imaginary inventions from 2030 to 2046, in 8 rooms. It is designed to stay well under the **300 MB** memory limit. The peak measured on the production build is **152.7 MB** for renderer + GPU; see [PERFORMANCE.md](PERFORMANCE.md).
 
 ## Features
 
 | Route | Content |
 |---|---|
-| `/` | Home: aurora hero, four ways to visit, the 8 rooms (5 to 9 exhibits each), a 2030 → 2046 timeline of all 57 inventions |
+| `/` | Home: aurora hero, four ways to visit, the 8 rooms (6 to 9 exhibits each), a 2030 → 2046 timeline of all 60 inventions |
 | `/visite` | **Guided tour**: AURA narrates every room out loud (browser speech synthesis), with auto-advance, progress bar and keyboard control |
 | `/salles/:id` | One room: its exhibits, artwork, full text, "Ask AURA" button. `#exhibit` links scroll to and highlight one exhibit |
 | `/musee` | Museum, a 3D hall (three.js): pillars you can hover, drag and click to enter a room |
