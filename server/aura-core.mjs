@@ -102,16 +102,24 @@ async function askGemini(question, lang) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError(401, 'GEMINI_API_KEY is not set');
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, // key in a header, never in the URL
-    signal: AbortSignal.timeout(20_000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents: [{ role: 'user', parts: [{ text: `Langue de réponse : ${lang}\nQuestion du visiteur : ${question}` }] }],
-      generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
-    }),
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: [{ role: 'user', parts: [{ text: `Langue de réponse : ${lang}\nQuestion du visiteur : ${question}` }] }],
+    generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
   });
+  const call = () =>
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, // key in a header, never in the URL
+      signal: AbortSignal.timeout(15_000),
+      body,
+    });
+  let r = await call();
+  // The free tier is often briefly overloaded (500/503): one retry after a short pause.
+  if (r.status === 500 || r.status === 503) {
+    await new Promise((ok) => setTimeout(ok, 1200));
+    r = await call();
+  }
   const json = await r.json().catch(() => ({}));
   if (!r.ok) throw new GeminiError(r.status, json?.error?.message ?? `HTTP ${r.status}`);
 
