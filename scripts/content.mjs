@@ -122,6 +122,10 @@ export const rooms = [
         title: { fr: "L’Eau du Soleil", en: "Water from the Sun" },
         summary: { fr: "Le dessalement solaire abreuve les côtes arides.", en: "Solar desalination waters dry coastlines." },
         body: { fr: "Des membranes chauffées par le soleil transforment l’eau de mer en eau potable sans électricité. Le sel restant est valorisé en minéraux utiles.", en: "Sun-heated membranes turn seawater into drinking water with no electricity. The leftover salt becomes useful minerals." } },
+      { id: 'cargo-a-voile', year: 2035, motif: 'grid',
+        title: { fr: "Les Cargos à Voile", en: "Sailing Cargo Ships" },
+        summary: { fr: "Le vent revient pousser le commerce mondial.", en: "Wind is back, pushing world trade." },
+        body: { fr: "Des voiles rigides pilotées par ordinateur réduisent de 80 % le carburant des navires. Plus lents et plus silencieux, ils laissent les baleines communiquer en paix.", en: "Computer-steered rigid sails cut ship fuel by 80%. Slower and quieter, they let whales talk in peace." } },
     ],
   },
   {
